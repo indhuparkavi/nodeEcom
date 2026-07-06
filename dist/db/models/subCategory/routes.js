@@ -6,8 +6,9 @@ const services_1 = require("./services");
 const entitys_1 = require("../common/entitys");
 const http_status_codes_1 = require("http-status-codes");
 const errorHandler_1 = require("../common/errorHandler");
+const verifyToken_1 = require("../../middleware/verifyToken");
 exports.subCategoryRoute = (0, express_1.Router)();
-exports.subCategoryRoute.get('/', async (req, res) => {
+exports.subCategoryRoute.get('/', verifyToken_1.verifyToken, async (req, res) => {
     try {
         const subCategoryManagement = new services_1.SubCategoryManagement();
         res.send(new entitys_1.SuccessResponse(await subCategoryManagement.getAll(), 'SubCategory retrived successfully', http_status_codes_1.StatusCodes.OK));
@@ -16,7 +17,7 @@ exports.subCategoryRoute.get('/', async (req, res) => {
         (0, errorHandler_1.errorHandler)(err, res);
     }
 });
-exports.subCategoryRoute.get('/:id', async (req, res) => {
+exports.subCategoryRoute.get('/:id', verifyToken_1.verifyToken, async (req, res) => {
     try {
         const id = req.params.id;
         const subCategoryManagement = new services_1.SubCategoryManagement();
@@ -26,7 +27,7 @@ exports.subCategoryRoute.get('/:id', async (req, res) => {
         (0, errorHandler_1.errorHandler)(err, res);
     }
 });
-exports.subCategoryRoute.post('/', async (req, res) => {
+exports.subCategoryRoute.post('/', verifyToken_1.verifyToken, async (req, res) => {
     try {
         const category = req.body;
         console.log(category);
@@ -38,7 +39,7 @@ exports.subCategoryRoute.post('/', async (req, res) => {
         (0, errorHandler_1.errorHandler)(err, res);
     }
 });
-exports.subCategoryRoute.put('/:id', async (req, res) => {
+exports.subCategoryRoute.put('/:id', verifyToken_1.verifyToken, async (req, res) => {
     try {
         const id = req.params.id;
         const body = req.body;
@@ -49,7 +50,7 @@ exports.subCategoryRoute.put('/:id', async (req, res) => {
         (0, errorHandler_1.errorHandler)(err, res);
     }
 });
-exports.subCategoryRoute.delete('/:id', async (req, res) => {
+exports.subCategoryRoute.delete('/:id', verifyToken_1.verifyToken, async (req, res) => {
     try {
         const id = req.params.id;
         const subCategoryManagement = new services_1.SubCategoryManagement();

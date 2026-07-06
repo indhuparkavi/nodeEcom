@@ -5,6 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UserPersistor = void 0;
 const user_1 = __importDefault(require("../user"));
+const role_1 = __importDefault(require("../../../role/data/role"));
 class UserPersistor {
     async get() {
         return new Promise(async (res, rej) => {
@@ -21,43 +22,43 @@ class UserPersistor {
         return new Promise(async (res, rej) => {
             try {
                 const user = await user_1.default.findOne({
-                    where: { id: id }
+                    where: { id },
+                    include: [
+                        {
+                            model: role_1.default,
+                            as: 'role',
+                            attributes: ['id', 'name'] // pick only what you need
+                        }
+                    ]
                 });
+                if (user) {
+                    res({
+                        id: user.id,
+                        role: {
+                            id: user.role.id,
+                            name: user.role.name,
+                        }
+                    });
+                }
+                else
+                    res(null);
+            }
+            catch (err) {
+                rej(err);
+            }
+        });
+    }
+    async create(data, transaction) {
+        return new Promise(async (res, rej) => {
+            try {
+                const user = await user_1.default.create({
+                    ...data,
+                    createdAt: new Date(),
+                    roleId: data?.role?.id,
+                    active: true,
+                }, transaction ? { transaction } : {});
                 if (user)
                     res(user);
-            }
-            catch (err) {
-                rej(err);
-            }
-        });
-    }
-    async userInfoForLogin(contact) {
-        return new Promise(async (res, rej) => {
-            try {
-                const user = await user_1.default.findOne({
-                    where: { contact: contact }
-                });
-                res(user);
-            }
-            catch (err) {
-                rej(err);
-            }
-        });
-    }
-    async create(data) {
-        return new Promise(async (res, rej) => {
-            try {
-                if (data.password) {
-                    const user = await user_1.default.create({
-                        ...data,
-                        createdAt: new Date(),
-                        roleId: data?.role?.id,
-                        password: data.password,
-                        active: true,
-                    });
-                    if (user)
-                        res(user);
-                }
             }
             catch (err) {
                 console.log("persist:p", err);
@@ -86,10 +87,9 @@ class UserPersistor {
     async delete(id) {
         return new Promise(async (res, rej) => {
             try {
-                const user = await user_1.default.destroy({
+                const user = await user_1.default.update({ active: false }, {
                     where: { id: id }
                 });
-                res(user);
             }
             catch (err) {
                 rej(err);

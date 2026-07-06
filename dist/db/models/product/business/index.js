@@ -27,7 +27,8 @@ class ProductManagement {
                 if (!response) {
                     return rej(new entitys_1.default("Product not found", http_status_codes_1.StatusCodes.NOT_FOUND));
                 }
-                res(response);
+                else
+                    res(response);
             }
             catch (err) {
                 rej(err);
@@ -49,17 +50,23 @@ class ProductManagement {
             }
         });
     }
-    async createProduct(payload) {
+    async createProduct(payload, transaction) {
         return new Promise(async (res, rej) => {
             try {
                 const err = this.validatorBody(payload);
                 if (err?.length) {
                     return rej(new entitys_1.default(`Bad Request, missing attributes are ${err.join(',')}`, http_status_codes_1.StatusCodes.BAD_REQUEST));
                 }
-                const response = new persistor_1.ProductPersistor().create(payload);
+                const productPersistor = new persistor_1.ProductPersistor();
+                const checkUnique = await productPersistor.getByName(payload.name);
+                if (checkUnique) {
+                    return rej(new entitys_1.default(`Product already exist`, http_status_codes_1.StatusCodes.CONFLICT));
+                }
+                const response = productPersistor.create(payload, transaction);
                 res(response);
             }
             catch (err) {
+                console.log(err);
                 rej(err);
             }
         });

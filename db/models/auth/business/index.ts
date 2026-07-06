@@ -6,6 +6,7 @@ import { sequelize } from "../../../connection";
 import { UserManagement } from "../../user/business";
 import { RoleManangement } from "../../role/services";
 import { ProfileManagement } from "../../profile/business";
+import { EmailService } from "../../../../services/emailService";
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import Role from "../../role/data/role";
@@ -69,9 +70,16 @@ export class AuthManagement {
                     const isMatch = await bcrypt.compareSync(payload.password, isUserExist.password);
                     if (isMatch) {
                         const getUserInfo = await new UserManagement().user(isUserExist.userId);
+
+                        // Send login notification email
+                        const emailService = new EmailService();
+                        if (isUserExist.email) {
+                            await emailService.sendSignUpNotification(isUserExist.email);
+                        }
+
                         res(this.generateToken(getUserInfo));
                     }
-                    return rej(new ApiError(`Ivalid password`, StatusCodes.BAD_REQUEST))
+                    return rej(new ApiError(`Invalid password`, StatusCodes.BAD_REQUEST))
                 }
                 return rej(new ApiError(`User not found`, StatusCodes.NOT_FOUND))
 

@@ -6,8 +6,9 @@ const http_status_codes_1 = require("http-status-codes");
 const business_1 = require("../business");
 const entitys_1 = require("../../common/entitys");
 const errorHandler_1 = require("../../common/errorHandler");
+const verifyToken_1 = require("../../../middleware/verifyToken");
 exports.paymentRoute = (0, express_1.Router)();
-exports.paymentRoute.get('/:id', async (req, res) => {
+exports.paymentRoute.get('/:id', verifyToken_1.verifyToken, async (req, res) => {
     try {
         const id = req.params.id;
         const manage = new business_1.PaymentManagement();
@@ -17,7 +18,7 @@ exports.paymentRoute.get('/:id', async (req, res) => {
         (0, errorHandler_1.errorHandler)(err, res);
     }
 });
-exports.paymentRoute.get('/invoice/:invoiceId', async (req, res) => {
+exports.paymentRoute.get('/invoice/:invoiceId', verifyToken_1.verifyToken, async (req, res) => {
     try {
         const id = req.params.invoiceId;
         const manage = new business_1.PaymentManagement();
@@ -27,7 +28,7 @@ exports.paymentRoute.get('/invoice/:invoiceId', async (req, res) => {
         (0, errorHandler_1.errorHandler)(err, res);
     }
 });
-exports.paymentRoute.post('/', async (req, res) => {
+exports.paymentRoute.post('/', verifyToken_1.verifyToken, async (req, res) => {
     try {
         const body = req.body;
         const manage = new business_1.PaymentManagement();
@@ -37,7 +38,7 @@ exports.paymentRoute.post('/', async (req, res) => {
         (0, errorHandler_1.errorHandler)(err, res);
     }
 });
-exports.paymentRoute.put('/:id', async (req, res) => {
+exports.paymentRoute.put('/:id', verifyToken_1.verifyToken, async (req, res) => {
     try {
         const id = req.params.id;
         const body = req.body;

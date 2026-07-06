@@ -37,10 +37,10 @@ export const userAccess = (
         );
 
         if (!hasPermission) {
-            throw new ApiError("Forbidden: Permission denied", StatusCodes.FORBIDDEN)
+            return res.status(403).json({ message: "Forbidden: Permission deniedc" });
         }
         next();
     } catch (error) {
-        throw new ApiError("Forbidden: Permission denied", StatusCodes.FORBIDDEN)
+        return res.status(403).json({ message: "Forbidden: Permission deniedc" });
     }
 }

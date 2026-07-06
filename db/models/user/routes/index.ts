@@ -7,11 +7,12 @@ import { verifyToken, AuthRequest } from "../../../middleware/verifyToken";
 import { AuthManagement } from "../../auth/business";
 import { User } from "../entity";
 import { userAccess } from "../../../middleware/verifyUserPermission";
+import { onlyAdmin } from "../../../middleware/onlyAdmin";
 
 
 export const userRoute = Router();
 
-userRoute.get('/', verifyToken, userAccess,
+userRoute.get('/', verifyToken, onlyAdmin,
     async (req: AuthRequest, res) => {
         try {
             const manage = new UserManagement();
@@ -27,7 +28,7 @@ userRoute.get('/:id', verifyToken, userAccess,
         try {
             const id = req.params.id as string
             const manage = new UserManagement();
-            res.send(new SuccessResponse(await manage.user(id), 'Retrived successfully', StatusCodes.OK))
+            res.send(new SuccessResponse(await manage.user(id, req.user), 'Retrived successfully', StatusCodes.OK))
         } catch (err) {
             errorHandler(err, req)
         }

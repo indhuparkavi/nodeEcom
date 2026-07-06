@@ -52,11 +52,9 @@ const routes_7 = require("./db/models/order/routes");
 const routes_8 = require("./db/models/invoice/routes");
 const routes_9 = require("./db/models/payment/routes");
 const routes_10 = require("./db/models/delivery/routes");
+const routes_11 = require("./db/models/auth/routes");
 const app = (0, express_1.default)();
 const port = process.env.PORT || 5000;
-connection_1.sequelize.authenticate().then(async () => {
-    console.log('Database Connected');
-}).catch(err => console.log(err));
 app.use(express_1.default.json());
 app.use("/api/roles", router_1.roleRoute);
 app.use("/api/categories", routes_1.categoryRoute);
@@ -69,20 +67,44 @@ app.use("/api/orders", routes_7.orderRoute);
 app.use("/api/invoices", routes_8.invoiceRoute);
 app.use("/api/payments", routes_9.paymentRoute);
 app.use("/api/deliveries", routes_10.deliveryRoute);
+app.use("/api", routes_11.authRoute);
 app.use((err, req, res, next) => {
-    console.log(err);
     const statusCode = err.statusCode || 500;
     res.status(statusCode).json({
         success: false,
         message: err.message || "Internal Server Error"
     });
 });
-try {
-    app.listen(port, () => {
-        console.log('App Running');
-    });
-}
-catch (err) {
-    console.error('App run time error', err);
-}
+const startServer = async () => {
+    try {
+        await connection_1.sequelize.authenticate();
+        const transaction = await connection_1.sequelize.transaction();
+        // try {
+        //     const data = await fs.readFile('./data/product.json', 'utf-8');
+        //     const products = JSON.parse(data);
+        //     for (const product of products) {
+        //         try {
+        //             const manage = new ProductManagement();
+        //             await manage.createProduct(product);
+        //         } catch (err: any) {
+        //             if (err?.statusCode != 409) {
+        //                 throw err;
+        //             }
+        //         }
+        //     }
+        //     await transaction.commit()
+        //     console.log('Successfully seeded products');
+        // } catch (err) {
+        //     await transaction.rollback()
+        //     console.error('Failed seeded products');
+        // }
+        app.listen(port, () => {
+            console.log('App Running');
+        });
+    }
+    catch (err) {
+        console.error('Unable to connect to DB:', err);
+    }
+};
+startServer();
 //# sourceMappingURL=index.js.map

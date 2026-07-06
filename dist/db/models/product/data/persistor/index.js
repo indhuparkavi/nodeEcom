@@ -29,6 +29,27 @@ class ProductPersistor {
                 });
                 if (response)
                     res(response);
+                else
+                    res(null);
+            }
+            catch (err) {
+                rej(err);
+            }
+        });
+    }
+    async getByName(name) {
+        return new Promise(async (res, rej) => {
+            try {
+                const response = await __1.default.findOne({
+                    where: { name: name },
+                    include: [
+                        { model: subCategory_1.default }
+                    ]
+                });
+                if (response)
+                    res(response);
+                else
+                    res(null);
             }
             catch (err) {
                 rej(err);
@@ -49,7 +70,7 @@ class ProductPersistor {
             }
         });
     }
-    async create(payload) {
+    async create(payload, transaction) {
         return new Promise(async (res, rej) => {
             try {
                 if (!payload.subCategory?.id) {
@@ -60,7 +81,7 @@ class ProductPersistor {
                     ...payload,
                     createdAt: new Date(),
                     subCategoryId: payload.subCategory.id
-                });
+                }, transaction ? { transaction } : {});
                 if (response)
                     res(response);
             }

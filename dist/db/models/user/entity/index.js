@@ -2,10 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.User = void 0;
 class User {
-    constructor(name, contact, password, role) {
-        this.name = name;
-        this.contact = contact;
-        this.password = password;
+    constructor(contact, password, role) {
         this.role = role;
     }
 }

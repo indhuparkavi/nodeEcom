@@ -41,7 +41,7 @@ export const permissions = [
                         name: Method.get,
                     },
                     {
-                        name: Method.create,
+                        name: Method.update,
                     },
                 ]
             },
@@ -153,9 +153,6 @@ export const permissions = [
                     },
                     {
                         name: Method.get,
-                    },
-                    {
-                        name: Method.create,
                     },
                 ]
             },

@@ -19,21 +19,6 @@ UserModel.init({
         allowNull: false,
         defaultValue: sequelize_1.DataTypes.UUIDV4
     },
-    name: {
-        type: sequelize_1.DataTypes.STRING(100),
-        allowNull: false
-    },
-    email: {
-        type: sequelize_1.DataTypes.STRING,
-    },
-    contact: {
-        type: sequelize_1.DataTypes.INTEGER,
-        allowNull: false
-    },
-    password: {
-        type: sequelize_1.DataTypes.STRING,
-        allowNull: false
-    },
     roleId: {
         type: sequelize_1.DataTypes.UUID,
         allowNull: false
@@ -55,7 +40,7 @@ UserModel.init({
     paranoid: true
 });
 exports.default = UserModel;
-UserModel.belongsTo(role_1.default, { foreignKey: 'roleId' });
+UserModel.belongsTo(role_1.default, { foreignKey: 'roleId', as: 'role' });
 role_1.default.hasMany(UserModel, { foreignKey: 'roleId' });
 UserModel.hasOne(data_1.default, { foreignKey: 'userId' });
 data_1.default.belongsTo(UserModel, { foreignKey: 'userId' });

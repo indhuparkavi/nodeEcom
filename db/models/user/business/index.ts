@@ -31,15 +31,21 @@ export class UserManagement {
         })
     }
 
-    async user(id: string): Promise<User> {
+    async user(id: string, loginUser?: User): Promise<User> {
         return new Promise(async (res, rej) => {
             try {
                 const user = await new UserPersistor().getById(id);
+
                 if (!user) {
                     return rej(new ApiError('User not found', StatusCodes.NOT_FOUND))
                 }
+
+                // if (!this.isUserPermitted(user, loginUser)) {
+                //     return rej(new ApiError("Forbidden: Permission denied", StatusCodes.FORBIDDEN))
+                // }
                 if (user) {
                     const profile = await new ProfileManagement().profileByUserId(id);
+
                     if (!profile) {
                         return rej(new ApiError('Server error', StatusCodes.FAILED_DEPENDENCY))
                     }
@@ -126,7 +132,15 @@ export class UserManagement {
     }
 
     hasAccess(role: RoleEntity) {
-        return role.name == Role.admin
+        return role?.name == Role.admin
+    }
+
+    isUserPermitted(user: User, loginUser: User) {
+        if (this.hasAccess(loginUser.role)) {
+            return true
+        }
+
+        return user.id == loginUser.id
     }
 }
 

@@ -37,6 +37,9 @@ AddressModel.init({
         type: sequelize_1.DataTypes.STRING,
         allowNull: false,
     },
+    default: {
+        type: sequelize_1.DataTypes.BOOLEAN,
+    },
     createdAt: sequelize_1.DataTypes.DATE,
     updatedAt: {
         type: sequelize_1.DataTypes.DATE,

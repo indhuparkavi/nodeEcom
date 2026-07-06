@@ -6,8 +6,9 @@ const http_status_codes_1 = require("http-status-codes");
 const business_1 = require("../business");
 const entitys_1 = require("../../common/entitys");
 const errorHandler_1 = require("../../common/errorHandler");
+const verifyToken_1 = require("../../../middleware/verifyToken");
 exports.orderRoute = (0, express_1.Router)();
-exports.orderRoute.get('/:id', async (req, res) => {
+exports.orderRoute.get('/:id', verifyToken_1.verifyToken, async (req, res) => {
     try {
         const id = req.params.id;
         const manage = new business_1.OrderManagement();
@@ -17,7 +18,7 @@ exports.orderRoute.get('/:id', async (req, res) => {
         (0, errorHandler_1.errorHandler)(err, res);
     }
 });
-exports.orderRoute.get('/user/:userId', async (req, res) => {
+exports.orderRoute.get('/user/:userId', verifyToken_1.verifyToken, async (req, res) => {
     try {
         const id = req.params.userId;
         const manage = new business_1.OrderManagement();
@@ -27,7 +28,7 @@ exports.orderRoute.get('/user/:userId', async (req, res) => {
         (0, errorHandler_1.errorHandler)(err, res);
     }
 });
-exports.orderRoute.post('/', async (req, res) => {
+exports.orderRoute.post('/', verifyToken_1.verifyToken, async (req, res) => {
     try {
         const body = req.body;
         const manage = new business_1.OrderManagement();
@@ -38,7 +39,7 @@ exports.orderRoute.post('/', async (req, res) => {
         (0, errorHandler_1.errorHandler)(err, res);
     }
 });
-exports.orderRoute.put('/:id', async (req, res) => {
+exports.orderRoute.put('/:id', verifyToken_1.verifyToken, async (req, res) => {
     try {
         const id = req.params.id;
         const body = req.body;

@@ -2,8 +2,9 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Profile = void 0;
 class Profile {
-    constructor(gender, dob, gst, businessType, pan, user) {
+    constructor(gender, dob, gst, businessType, pan, user, name) {
         this.gender = gender;
+        this.name = name;
         this.dob = dob;
         this.gst = gst;
         this.pan = pan;

@@ -3,18 +3,23 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.UserManagement = void 0;
+exports.UserManagement = exports.saltRound = void 0;
 const http_status_codes_1 = require("http-status-codes");
-const business_1 = require("../../address/business");
 const entitys_1 = __importDefault(require("../../common/entitys"));
-const business_2 = require("../../profile/business");
+const business_1 = require("../../profile/business");
 const persistor_1 = require("../data/persistor");
 const bcrypt_1 = __importDefault(require("bcrypt"));
-const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
+const connection_1 = require("../../../connection");
+const business_2 = require("../../auth/business");
+const permissions_1 = require("../../../../permissions");
+exports.saltRound = 10;
 class UserManagement {
-    async users() {
+    async users(requestedBy) {
         return new Promise(async (res, rej) => {
             try {
+                if (!this.hasAccess(requestedBy.role)) {
+                    throw new entitys_1.default(`Forbidden`, http_status_codes_1.StatusCodes.FORBIDDEN);
+                }
                 const users = await new persistor_1.UserPersistor().get();
                 if (!users) {
                     return rej(new entitys_1.default('User not found', http_status_codes_1.StatusCodes.NOT_FOUND));
@@ -26,100 +31,73 @@ class UserManagement {
             }
         });
     }
-    async user(id) {
+    async user(id, loginUser) {
         return new Promise(async (res, rej) => {
             try {
                 const user = await new persistor_1.UserPersistor().getById(id);
                 if (!user) {
                     return rej(new entitys_1.default('User not found', http_status_codes_1.StatusCodes.NOT_FOUND));
                 }
+                if (!this.isUserPermitted(user, loginUser)) {
+                    return rej(new entitys_1.default("Forbidden: Permission denied", http_status_codes_1.StatusCodes.FORBIDDEN));
+                }
                 if (user) {
-                    const [profile, addresses] = await Promise.all([
-                        await new business_2.ProfileManagement().profileByUserId(id),
-                        await new business_1.AddressManagement().addressByUserId(id)
-                    ]);
-                    if (!profile || !addresses) {
+                    const profile = await new business_1.ProfileManagement().profileByUserId(id);
+                    if (!profile) {
                         return rej(new entitys_1.default('Server error', http_status_codes_1.StatusCodes.FAILED_DEPENDENCY));
                     }
                     res({
-                        name: user.name,
-                        contact: user.contact,
+                        id: user.id,
                         role: user.role,
                         profile,
-                        addresses
-                    });
-                }
-            }
-            catch (err) {
-                rej(err);
-            }
-        });
-    }
-    async userInfoForLogin(contact) {
-        return new Promise(async (res, rej) => {
-            try {
-                const user = await new persistor_1.UserPersistor().userInfoForLogin(contact);
-                if (user) {
-                    res({
-                        id: user.id,
-                        name: user.name,
-                        contact: user.contact,
-                        role: user.role,
-                        password: user.password
                     });
                 }
                 else
-                    res(null);
+                    rej(new entitys_1.default('User not found', http_status_codes_1.StatusCodes.NOT_FOUND));
             }
             catch (err) {
                 rej(err);
             }
         });
     }
-    async loginExistingUser(payload) {
-        return new Promise(async (res, rej) => {
-            try {
-                if (!payload.contact || !payload.password) {
-                    throw new entitys_1.default(`Bad Request, missing contact or password info`, http_status_codes_1.StatusCodes.BAD_REQUEST);
-                }
-                const isUserExist = await this.userInfoForLogin(payload.contact);
-                if (!isUserExist) {
-                    throw new entitys_1.default(`User not Found`, http_status_codes_1.StatusCodes.NOT_FOUND);
-                }
-                if (isUserExist.password && payload.password) {
-                    const isPasswordMatch = await bcrypt_1.default.compareSync(payload.password, isUserExist.password);
-                    if (!isPasswordMatch) {
-                        return rej(new entitys_1.default(`Invalid password`, http_status_codes_1.StatusCodes.BAD_REQUEST));
-                    }
-                }
-                res(await this.generateToken(isUserExist));
-            }
-            catch (err) {
-                rej(err);
-            }
-        });
-    }
+    // User creation via dashboard 
     async createUser(payload) {
         return new Promise(async (res, rej) => {
+            const transaction = await connection_1.sequelize.transaction();
             try {
                 const err = this.validatorUserBody(payload);
                 if (err?.length) {
                     return rej(new entitys_1.default(`Bad Request, missing attributes are ${err.join(',')}`, http_status_codes_1.StatusCodes.BAD_REQUEST));
                 }
-                if (payload.password) {
-                    const saltRound = 10;
-                    const hasedPassword = await bcrypt_1.default.hash(payload.password, saltRound);
-                    const response = await new persistor_1.UserPersistor().create({
-                        ...payload,
-                        password: hasedPassword
-                    });
-                    res({
-                        id: response.id,
-                        contact: response.contact,
-                        role: response.role,
-                        name: response.name
-                    });
+                const generatePassword = Math.random().toString(); //TODO: Email generator 
+                const hasedPassword = await bcrypt_1.default.hash(generatePassword, exports.saltRound);
+                const userInfo = await new persistor_1.UserPersistor().create(payload, transaction);
+                if (userInfo?.id) {
+                    await new business_2.AuthManagement().create({
+                        userId: userInfo.id,
+                        contact: payload.contact,
+                        email: payload.email,
+                        password: hasedPassword,
+                    }, transaction);
+                    await new business_1.ProfileManagement().createProfile({
+                        contact: payload.contact,
+                        email: payload.email,
+                        user: { id: userInfo.id, role: userInfo.role }
+                    }, transaction);
+                    await transaction.commit();
                 }
+            }
+            catch (err) {
+                rej(err);
+            }
+        });
+    }
+    // General creation
+    async create(payload, transaction) {
+        return new Promise(async (res, rej) => {
+            try {
+                const userInfo = await new persistor_1.UserPersistor().create(payload, transaction);
+                return res(userInfo);
             }
             catch (err) {
                 rej(err);
@@ -129,19 +107,7 @@ class UserManagement {
     async deleteUser(id) {
         return new Promise(async (res, rej) => {
             try {
-                const response = await new persistor_1.UserPersistor().delete(id);
-                res(response);
-            }
-            catch (err) {
-                rej(err);
-            }
-        });
-    }
-    generateToken(userInfo) {
-        return new Promise(async (res, rej) => {
-            try {
-                const token = jsonwebtoken_1.default.sign({ id: userInfo.id }, "secret_key", { expiresIn: "8h" });
-                res(token);
+                await new persistor_1.UserPersistor().delete(id);
             }
             catch (err) {
                 rej(err);
@@ -150,20 +116,30 @@ class UserManagement {
     }
     validatorUserBody(data) {
         const missingAttributes = [];
-        if (!data.contact) {
-            missingAttributes.push("contact");
-        }
-        if (!data.password) {
-            missingAttributes.push("password");
-        }
-        if (!data.name) {
-            missingAttributes.push("name");
-        }
         if (!data.role?.id) {
             missingAttributes.push("Role ID");
         }
+        if (!data.contact) {
+            missingAttributes.push("Contact");
+        }
+        if (!data.email) {
+            missingAttributes.push("Email");
+        }
         return missingAttributes;
+    }
+    hasAccess(role) {
+        return role.name == permissions_1.Role.admin;
+    }
+    isUserPermitted(user, loginUser) {
+        if (this.hasAccess(loginUser.role)) {
+            return true;
+        }
+        return user.id == loginUser.id;
     }
 }
 exports.UserManagement = UserManagement;
+//transaction
+//permissions - config
+//user flow fix
+//signup  
 //# sourceMappingURL=index.js.map

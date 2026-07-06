@@ -6,8 +6,9 @@ const errorHandler_1 = require("../common/errorHandler");
 const services_1 = require("./services");
 const entitys_1 = require("../common/entitys");
 const http_status_codes_1 = require("http-status-codes");
+const verifyToken_1 = require("../../middleware/verifyToken");
 exports.categoryRoute = (0, express_1.Router)();
-exports.categoryRoute.get('/', async (req, res) => {
+exports.categoryRoute.get('/', verifyToken_1.verifyToken, async (req, res) => {
     try {
         const categoryManagement = new services_1.CategoryManagement();
         res.send(new entitys_1.SuccessResponse(await categoryManagement.categories(), 'Categories retrived successfully', http_status_codes_1.StatusCodes.OK));

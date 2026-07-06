@@ -41,6 +41,20 @@ class AddressPersistor {
             }
         });
     }
+    async getByDefaultAddress(userId) {
+        return new Promise(async (res, rej) => {
+            try {
+                const address = await __1.AddressModel.findOne({
+                    where: { userId: userId, default: true }
+                });
+                if (address)
+                    res(address);
+            }
+            catch (err) {
+                rej(err);
+            }
+        });
+    }
     async create(addressInfo) {
         return new Promise(async (res, rej) => {
             try {
@@ -61,11 +75,12 @@ class AddressPersistor {
             }
         });
     }
-    async update(id, address) {
+    async update(id, address, transaction) {
         return new Promise(async (res, rej) => {
             try {
                 const addressInfo = await __1.AddressModel.update(address, {
-                    where: { id: id }
+                    where: { id: id },
+                    transaction: transaction
                 });
                 if (addressInfo[0] > 0)
                     res(id);
@@ -75,11 +90,27 @@ class AddressPersistor {
             }
         });
     }
-    async delete(id) {
+    async updateDefault(id, isDefault, transaction) {
+        return new Promise(async (res, rej) => {
+            try {
+                const addressInfo = await __1.AddressModel.update({ default: isDefault }, {
+                    where: { id: id },
+                    transaction: transaction
+                });
+                if (addressInfo[0] > 0)
+                    res(id);
+            }
+            catch (err) {
+                rej(err);
+            }
+        });
+    }
+    async delete(id, transaction) {
         return new Promise(async (res, rej) => {
             try {
                 const address = await __1.AddressModel.destroy({
-                    where: { id: id }
+                    where: { id: id },
+                    transaction: transaction
                 });
                 res(address);
             }

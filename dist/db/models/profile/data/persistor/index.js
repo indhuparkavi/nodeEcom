@@ -35,15 +35,14 @@ class ProfilePersistor {
                 const response = await __1.default.findOne({
                     where: { userId: userId }
                 });
-                if (response)
-                    res(response);
+                res(response);
             }
             catch (err) {
                 rej(err);
             }
         });
     }
-    async create(payload) {
+    async create(payload, transaction) {
         return new Promise(async (res, rej) => {
             try {
                 if (!payload.user?.id) {
@@ -54,7 +53,7 @@ class ProfilePersistor {
                     ...payload,
                     createdAt: new Date(),
                     userId: payload.user.id
-                });
+                }, transaction ? { transaction } : {});
                 if (response)
                     res(response);
             }
@@ -63,25 +62,28 @@ class ProfilePersistor {
             }
         });
     }
-    async update(id, payload) {
+    async update(id, payload, transaction) {
         return new Promise(async (res, rej) => {
             try {
                 const response = await __1.default.update(payload, {
-                    where: { id: id }
+                    where: { id },
+                    transaction,
                 });
                 if (response[0] > 0)
                     res(id);
+                else
+                    res(null);
             }
             catch (err) {
                 rej(err);
             }
         });
     }
-    async delete(id) {
+    async deleteByUser(userId) {
         return new Promise(async (res, rej) => {
             try {
                 const response = await __1.default.destroy({
-                    where: { id: id }
+                    where: { userId: userId }
                 });
                 res(response);
             }
