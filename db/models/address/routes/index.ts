@@ -25,7 +25,7 @@ addressRoute.post('/', verifyToken, userAccess,
         try {
             const body = req.body;
             const manage = new AddressManagement();
-            res.send(new SuccessResponse(await manage.createAddress(body), 'Created successfully', StatusCodes.CREATED))
+            res.send(new SuccessResponse(await manage.createAddressCustomer(body), 'Created successfully', StatusCodes.CREATED))
         } catch (err) {
             errorHandler(err, res)
         }

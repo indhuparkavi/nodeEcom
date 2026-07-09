@@ -1,0 +1,60 @@
+import { Transaction } from "sequelize";
+import { StockModel } from "..";
+import { Stock } from "../../entity";
+
+
+export class StockPersistor {
+    async get(): Promise<Stock[]> {
+        return new Promise(async (res, rej) => {
+            try {
+                const resp = await StockModel.findAll();
+                res(resp);
+            } catch (err) {
+                rej(err)
+            }
+        })
+    }
+    async getById(id: string): Promise<Stock> {
+        return new Promise(async (res, rej) => {
+            try {
+                const resp = await StockModel.findOne({
+                    where: { id: id }
+                });
+                if (resp)
+                    res(resp);
+            } catch (err) {
+                rej(err)
+            }
+        })
+    }
+
+    async create(body: Stock): Promise<Stock> {
+        return new Promise(async (res, rej) => {
+            try {
+                const resp = await StockModel.create({
+                    ...body,
+                    createdAt: new Date()
+                } as any);
+                if (resp)
+                    res(resp as any);
+            } catch (err) {
+                rej(err)
+            }
+        })
+    }
+
+    async update(id: string, body: Stock, transaction?: Transaction): Promise<string> {
+        return new Promise(async (res, rej) => {
+            try {
+                const resp = await StockModel.update(body, {
+                    where: { id: id },
+                    transaction: transaction
+                });
+                if (resp[0] > 0)
+                    res(id);
+            } catch (err) {
+                rej(err)
+            }
+        })
+    }
+}

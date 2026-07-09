@@ -1,0 +1,89 @@
+import { Transaction } from "sequelize";
+import { VariantModel } from "..";
+import { Variant } from "../../entity";
+
+
+export class VariantPersistor {
+    async get(): Promise<Variant[]> {
+        return new Promise(async (res, rej) => {
+            try {
+                const resp = await VariantModel.findAll();
+                res(resp);
+            } catch (err) {
+                rej(err)
+            }
+        })
+    }
+    async getById(id: string): Promise<Variant> {
+        return new Promise(async (res, rej) => {
+            try {
+                const resp = await VariantModel.findOne({
+                    where: { id: id }
+                });
+                if (resp)
+                    res(resp);
+            } catch (err) {
+                rej(err)
+            }
+        })
+    }
+
+    async create(body: Variant): Promise<Variant> {
+        return new Promise(async (res, rej) => {
+            try {
+                const resp = await VariantModel.create({
+                    ...body,
+                    createdAt: new Date()
+                } as any);
+                if (resp)
+                    res(resp as any);
+            } catch (err) {
+                rej(err)
+            }
+        })
+    }
+
+    async update(id: string, body: Variant, transaction?: Transaction): Promise<string> {
+        return new Promise(async (res, rej) => {
+            try {
+                const resp = await VariantModel.update(body, {
+                    where: { id: id },
+                    transaction: transaction
+                });
+                if (resp[0] > 0)
+                    res(id);
+            } catch (err) {
+                rej(err)
+            }
+        })
+    }
+
+    async updateDefault(id: string, isDefault: boolean, transaction?: Transaction): Promise<string> {
+        return new Promise(async (res, rej) => {
+            try {
+                const addressInfo = await VariantModel.update({ price: isDefault ? 1 : 0 } as any, {
+                    where: { id: id },
+                    transaction: transaction
+                });
+                if (addressInfo[0] > 0)
+                    res(id);
+            } catch (err) {
+                rej(err)
+            }
+        })
+    }
+
+    async delete(id: string, transaction?: Transaction): Promise<number> {
+        return new Promise(async (res, rej) => {
+            try {
+                const address = await VariantModel.destroy({
+                    where: { id: id },
+                    transaction: transaction
+                });
+                res(address);
+            } catch (err) {
+                rej(err)
+            }
+        })
+    }
+}

@@ -1,7 +1,9 @@
 export enum Role {
     customer = "customer",
     admin = "admin",
-    seller = "seller"
+    seller = "seller",
+    storeKeeper = "storeKeeper",
+    shopKeeper = "shopKeeper"
 }
 
 enum Resource {
@@ -16,7 +18,14 @@ enum Resource {
     invoice = "invoices",
     payment = "payments",
     delivery = "deliveries",
-    role = "roles"
+    role = "roles",
+    ledger = "ledger",
+    shop = "shop",
+    variant = "variant",
+    stock = "stock",
+    unit = "unit",
+    warehouse = "warehouse",
+    waste = "waste"
 }
 
 enum Method {
@@ -241,6 +250,34 @@ export const permissions = [
                     }
                 ]
             },
+            {
+                resource: Resource.stock,
+                authorize: [
+                    {
+                        name: Method.update,
+                    },
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create
+                    }
+                ]
+            },
+            {
+                resource: Resource.variant,
+                authorize: [
+                    {
+                        name: Method.update,
+                    },
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create
+                    }
+                ]
+            },
         ]
     },
     {
@@ -388,6 +425,493 @@ export const permissions = [
                     {
                         name: Method.delete,
                     },
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create,
+                    },
+                    {
+                        name: Method.update,
+                    },
+                ]
+            },
+            {
+                resource: Resource.ledger,
+                authorize: [
+                    {
+                        name: Method.delete,
+                    },
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create,
+                    },
+                    {
+                        name: Method.update,
+                    },
+                ]
+            },
+            {
+                resource: Resource.shop,
+                authorize: [
+                    {
+                        name: Method.delete,
+                    },
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create,
+                    },
+                    {
+                        name: Method.update,
+                    },
+                ]
+            },
+            {
+                resource: Resource.stock,
+                authorize: [
+                    {
+                        name: Method.delete,
+                    },
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create,
+                    },
+                    {
+                        name: Method.update,
+                    },
+                ]
+            },
+            {
+                resource: Resource.unit,
+                authorize: [
+                    {
+                        name: Method.delete,
+                    },
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create,
+                    },
+                    {
+                        name: Method.update,
+                    },
+                ]
+            },
+            {
+                resource: Resource.variant,
+                authorize: [
+                    {
+                        name: Method.delete,
+                    },
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create,
+                    },
+                    {
+                        name: Method.update,
+                    },
+                ]
+            },
+            {
+                resource: Resource.warehouse,
+                authorize: [
+                    {
+                        name: Method.delete,
+                    },
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create,
+                    },
+                    {
+                        name: Method.update,
+                    },
+                ]
+            },
+            {
+                resource: Resource.waste,
+                authorize: [
+                    {
+                        name: Method.delete,
+                    },
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create,
+                    },
+                    {
+                        name: Method.update,
+                    },
+                ]
+            },
+
+        ]
+    },
+    {
+        role: Role.storeKeeper,
+        resources: [
+            {
+                resource: Resource.user,
+                authorize: [
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.update,
+                    },
+                ]
+            },
+            {
+                resource: Resource.auth,
+                authorize: [
+                    {
+                        name: Method.create,
+                    },
+                ]
+            },
+            {
+                resource: Resource.profile,
+                authorize: [
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create,
+                    },
+                    {
+                        name: Method.update,
+                    },
+                ]
+            },
+            {
+                resource: Resource.address,
+                authorize: [
+                    {
+                        name: Method.update,
+                    },
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create
+                    }
+                ]
+            },
+            {
+                resource: Resource.product,
+                authorize: [
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create,
+                    },
+                    {
+                        name: Method.update,
+                    },
+                ]
+            },
+            {
+                resource: Resource.order,
+                authorize: [
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create
+                    }
+                ]
+            },
+            {
+                resource: Resource.delivery,
+                authorize: [
+                    {
+                        name: Method.get,
+                    },
+                ]
+            },
+            {
+                resource: Resource.invoice,
+                authorize: [
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create,
+                    },
+                    {
+                        name: Method.update,
+                    },
+                ]
+            },
+            {
+                resource: Resource.ledger,
+                authorize: [
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create,
+                    },
+                    {
+                        name: Method.update,
+                    },
+                ]
+            },
+            {
+                resource: Resource.stock,
+                authorize: [
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create,
+                    },
+                    {
+                        name: Method.update,
+                    },
+                ]
+            },
+            {
+                resource: Resource.unit,
+                authorize: [
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create,
+                    },
+                    {
+                        name: Method.update,
+                    },
+                ]
+            },
+            {
+                resource: Resource.variant,
+                authorize: [
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create,
+                    },
+                    {
+                        name: Method.update,
+                    },
+                ]
+            },
+            {
+                resource: Resource.warehouse,
+                authorize: [
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create,
+                    },
+                    {
+                        name: Method.update,
+                    },
+                ]
+            },
+            {
+                resource: Resource.waste,
+                authorize: [
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create,
+                    },
+                    {
+                        name: Method.update,
+                    },
+                ]
+            },
+
+        ]
+    },
+    {
+        role: Role.shopKeeper,
+        resources: [
+            {
+                resource: Resource.user,
+                authorize: [
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.update,
+                    },
+                ]
+            },
+            {
+                resource: Resource.auth,
+                authorize: [
+                    {
+                        name: Method.create,
+                    },
+                ]
+            },
+            {
+                resource: Resource.profile,
+                authorize: [
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create,
+                    },
+                    {
+                        name: Method.update,
+                    },
+                ]
+            },
+            {
+                resource: Resource.address,
+                authorize: [
+                    {
+                        name: Method.update,
+                    },
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create
+                    }
+                ]
+            },
+            {
+                resource: Resource.product,
+                authorize: [
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create,
+                    },
+                    {
+                        name: Method.update,
+                    },
+                ]
+            },
+            {
+                resource: Resource.order,
+                authorize: [
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create
+                    }
+                ]
+            },
+            {
+                resource: Resource.delivery,
+                authorize: [
+                    {
+                        name: Method.get,
+                    },
+                ]
+            },
+            {
+                resource: Resource.invoice,
+                authorize: [
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create,
+                    },
+                    {
+                        name: Method.update,
+                    },
+                ]
+            },
+            {
+                resource: Resource.ledger,
+                authorize: [
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create,
+                    },
+                    {
+                        name: Method.update,
+                    },
+                ]
+            },
+            {
+                resource: Resource.stock,
+                authorize: [
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create,
+                    },
+                    {
+                        name: Method.update,
+                    },
+                ]
+            },
+            {
+                resource: Resource.unit,
+                authorize: [
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create,
+                    },
+                    {
+                        name: Method.update,
+                    },
+                ]
+            },
+            {
+                resource: Resource.variant,
+                authorize: [
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create,
+                    },
+                    {
+                        name: Method.update,
+                    },
+                ]
+            },
+            {
+                resource: Resource.shop,
+                authorize: [
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create,
+                    },
+                    {
+                        name: Method.update,
+                    },
+                ]
+            },
+            {
+                resource: Resource.waste,
+                authorize: [
                     {
                         name: Method.get,
                     },

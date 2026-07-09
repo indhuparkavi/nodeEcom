@@ -23,7 +23,7 @@ exports.addressRoute.post('/', verifyToken_1.verifyToken, verifyUserPermission_1
     try {
         const body = req.body;
         const manage = new business_1.AddressManagement();
-        res.send(new entitys_1.SuccessResponse(await manage.createAddress(body), 'Created successfully', http_status_codes_1.StatusCodes.CREATED));
+        res.send(new entitys_1.SuccessResponse(await manage.createCustomerAddress(body), 'Created successfully', http_status_codes_1.StatusCodes.CREATED));
     }
     catch (err) {
         (0, errorHandler_1.errorHandler)(err, res);

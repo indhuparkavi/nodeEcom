@@ -23,7 +23,7 @@ class AddressManagement {
             }
         });
     }
-    async createAddress(address) {
+    async createCustomerAddress(address) {
         return new Promise(async (res, rej) => {
             try {
                 const err = this.validatorAddressBody(address);

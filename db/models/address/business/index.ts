@@ -11,7 +11,7 @@ export class AddressManagement {
     async addressByUserId(id: string): Promise<Address[]> {
         return new Promise(async (res, rej) => {
             try {
-                const address = new AddressPersistor().getByUserId(id);
+                const address = await new AddressPersistor().getByUserId(id);
                 if (!address) {
                     return rej(new ApiError("Address not found", StatusCodes.NOT_FOUND))
                 }
@@ -22,7 +22,7 @@ export class AddressManagement {
         })
     }
 
-    async createAddress(address: Address): Promise<Address> {
+    async createAddressCustomer(address: Address): Promise<Address> {
         return new Promise(async (res, rej) => {
             try {
                 const err = this.validatorAddressBody(address);
@@ -34,7 +34,7 @@ export class AddressManagement {
                     if (err?.length) {
                         return rej(new ApiError(`Bad Request, missing attributes are ${err.join(',')}`, StatusCodes.BAD_REQUEST))
                     }
-                    const addressInfo = new AddressPersistor().create(address)
+                    const addressInfo = await new AddressPersistor().create(address)
                     res(addressInfo);
                 }
             } catch (err) {
@@ -42,6 +42,27 @@ export class AddressManagement {
             }
         })
     }
+
+    //    async createAddressCustomer(address: Address, transaction?: Transaction): Promise<Address> {
+    //     return new Promise(async (res, rej) => {
+    //         try {
+    //             const err = this.validatorAddressBody(address);
+    //             if (address?.user?.id) {
+    //                 const userAddress = await new AddressPersistor().getByUserId(address.user.id);
+    //                 if (userAddress.length) {
+    //                     address.default = false
+    //                 } else address.default = true;
+    //                 if (err?.length) {
+    //                     return rej(new ApiError(`Bad Request, missing attributes are ${err.join(',')}`, StatusCodes.BAD_REQUEST))
+    //                 }
+    //                 const addressInfo = await new AddressPersistor().create(address)
+    //                 res(addressInfo);
+    //             }
+    //         } catch (err) {
+    //             rej(err)
+    //         }
+    //     })
+    // }
 
     async updateAddress(id: string, address: Address, userId: string): Promise<string> {
         return new Promise(async (res, rej) => {
@@ -66,7 +87,7 @@ export class AddressManagement {
     async deleteAddress(id: string): Promise<number> {
         return new Promise(async (res, rej) => {
             try {
-                const addressInfo = new AddressPersistor().delete(id);
+                const addressInfo = await new AddressPersistor().delete(id);
                 res(addressInfo);
             } catch (err) {
                 rej(err)
@@ -77,7 +98,7 @@ export class AddressManagement {
     async deleteAddressByUser(userId: string, transaction?: Transaction): Promise<number> {
         return new Promise(async (res, rej) => {
             try {
-                const addressInfo = new AddressPersistor().delete(userId);
+                const addressInfo = await new AddressPersistor().delete(userId);
                 res(addressInfo);
             } catch (err) {
                 rej(err)

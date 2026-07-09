@@ -1,0 +1,63 @@
+import { CreationOptional, DataTypes, InferAttributes, InferCreationAttributes, Model, UUIDV4 } from "sequelize";
+import { sequelize } from '../../../connection';
+
+export class StockModel extends Model<InferAttributes<StockModel>, InferCreationAttributes<StockModel>> {
+    declare id: CreationOptional<string>;
+    declare quantityTotal: number;
+    declare quantityAvailable: number;
+    declare quantityReserved?: number;
+    declare quantityOrdered?: number;
+    declare productId: string;
+    declare locationId: string;
+    declare status: string;
+    declare createdAt: CreationOptional<Date>;
+    declare updatedAt: CreationOptional<Date>;
+}
+
+StockModel.init({
+    id: {
+        type: DataTypes.UUID,
+        defaultValue: UUIDV4,
+        allowNull: false,
+        primaryKey: true
+    },
+    quantityTotal: {
+        type: DataTypes.FLOAT,
+        allowNull: false,
+    },
+    quantityAvailable: {
+        type: DataTypes.FLOAT,
+        allowNull: false,
+    },
+    quantityReserved: {
+        type: DataTypes.FLOAT,
+    },
+    quantityOrdered: {
+        type: DataTypes.FLOAT,
+    },
+    productId: {
+        type: DataTypes.UUID,
+        allowNull: false,
+    },
+    locationId: {
+        type: DataTypes.UUID,
+        allowNull: false,
+        references: {
+            model: 'locations',
+            key: 'id'
+        }
+    },
+    status: {
+        type: DataTypes.STRING,
+        allowNull: false,
+    },
+    createdAt: DataTypes.DATE,
+    updatedAt: {
+        type: DataTypes.DATE,
+        allowNull: false,
+        defaultValue: new Date()
+    }
+}, {
+    tableName: 'stocks',
+    sequelize
+})

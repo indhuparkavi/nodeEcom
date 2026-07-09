@@ -1,4 +1,3 @@
-import { UUID } from "node:crypto";
 import { Model, InferAttributes, InferCreationAttributes, CreationOptional, DataTypes, NonAttribute } from "sequelize";
 import Role from "../../role/data/role";
 import ProfileModel from "../../profile/data";

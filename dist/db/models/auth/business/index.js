@@ -41,11 +41,6 @@ class AuthManagement {
                             user: { id: userInfo.id, role: role }
                         }, transaction);
                         await transaction.commit();
-                        // Send sign-up notification email
-                        const emailService = new emailService_1.EmailService();
-                        if (payload.email) {
-                            await emailService.sendSignUpNotification(payload.email);
-                        }
                         res("Created successfully");
                     }
                 }
@@ -69,10 +64,15 @@ class AuthManagement {
                 if (isUserExist.id && payload.password && isUserExist.password) {
                     const isMatch = await bcrypt_1.default.compareSync(payload.password, isUserExist.password);
                     if (isMatch) {
-                        const getUserInfo = await new business_1.UserManagement().user(isUserExist.userId, isUserExist);
+                        const getUserInfo = await new business_1.UserManagement().user(isUserExist.userId);
+                        // Send login notification email
+                        const emailService = new emailService_1.EmailService();
+                        if (isUserExist.email) {
+                            await emailService.sendSignUpNotification(isUserExist.email);
+                        }
                         res(this.generateToken(getUserInfo));
                     }
-                    return rej(new entitys_1.default(`Ivalid password`, http_status_codes_1.StatusCodes.BAD_REQUEST));
+                    return rej(new entitys_1.default(`Invalid password`, http_status_codes_1.StatusCodes.BAD_REQUEST));
                 }
                 return rej(new entitys_1.default(`User not found`, http_status_codes_1.StatusCodes.NOT_FOUND));
             }

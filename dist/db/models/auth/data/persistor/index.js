@@ -22,6 +22,7 @@ class AuthPersistor {
                         [sequelize_1.Op.or]: orConditions
                     }
                 });
+                console.log("2.5", auth);
                 if (auth)
                     res(auth);
                 else

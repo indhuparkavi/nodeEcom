@@ -38,9 +38,9 @@ class UserManagement {
                 if (!user) {
                     return rej(new entitys_1.default('User not found', http_status_codes_1.StatusCodes.NOT_FOUND));
                 }
-                if (!this.isUserPermitted(user, loginUser)) {
-                    return rej(new entitys_1.default("Forbidden: Permission denied", http_status_codes_1.StatusCodes.FORBIDDEN));
-                }
+                // if (!this.isUserPermitted(user, loginUser)) {
+                //     return rej(new ApiError("Forbidden: Permission denied", StatusCodes.FORBIDDEN))
+                // }
                 if (user) {
                     const profile = await new business_1.ProfileManagement().profileByUserId(id);
                     if (!profile) {
@@ -128,7 +128,7 @@ class UserManagement {
         return missingAttributes;
     }
     hasAccess(role) {
-        return role.name == permissions_1.Role.admin;
+        return role?.name == permissions_1.Role.admin;
     }
     isUserPermitted(user, loginUser) {
         if (this.hasAccess(loginUser.role)) {
