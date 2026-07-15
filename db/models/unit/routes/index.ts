@@ -32,7 +32,7 @@ unitRoute.get('/:id', verifyToken, userAccess,
     }
 )
 
-unitRoute.get('/:warehouseId', verifyToken, userAccess,
+unitRoute.get('/warehouse/:warehouseId', verifyToken, userAccess,
     async (req: AuthRequest, res) => {
         try {
             const id = req.params.warehouseId as string

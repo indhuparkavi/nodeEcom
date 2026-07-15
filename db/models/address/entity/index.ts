@@ -2,7 +2,7 @@ import { User } from "../../user/entity";
 
 export class Address {
     id?: string;
-    addressType: string;
+    addressType?: "HOME" | "WORK" | "OTHER";
     street: string;
     city: string;
     state: string;
@@ -11,14 +11,11 @@ export class Address {
     default?: boolean;
     createdAt?: Date;
     updatedAt?: Date;
-    user: User;
-    constructor(addressType: string, street: string, state: string, city: string, country: string, zip: string, user: User) {
-        this.addressType = addressType;
+    constructor(street: string, state: string, city: string, country: string, zip: string) {
         this.city = city;
         this.street = street;
         this.state = state;
         this.country = country;
         this.zip = zip;
-        this.user = user;
     }
 }

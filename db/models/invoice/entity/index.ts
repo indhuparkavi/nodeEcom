@@ -1,3 +1,4 @@
+import { Employee } from "../../employee/entity";
 import { Ledger } from "../../ledger/entity";
 import { Location } from "../../location/entity";
 import { Order } from "../../order/entity";
@@ -8,19 +9,24 @@ export class Invoice {
     id?: string;
     invoiceNo: string;
     product: Product;
-    order: Order;
+    order?: Order;
     quantity: number;
     location?: Location;
     expiredDate?: string;
     ledger?: Ledger;
-    user: User;
     createdAt?: Date;
     updatedAt?: Date;
-    constructor(invoiceNo: string, order: Order, user: User, product: Product, quantity: number) {
+    createdBy: string;
+    creatorType: "User" | "Employee";;
+    productId: string;
+
+    constructor(invoiceNo: string, order: Order, createdBy: string, product: Product, quantity: number, creatorType: "User" | "Employee", productId: string) {
         this.invoiceNo = invoiceNo;
         this.order = order;
-        this.user = user;
+        this.createdBy = createdBy;
         this.product = product;
         this.quantity = quantity;
+        this.creatorType = creatorType;
+        this.productId = productId;
     }
 }

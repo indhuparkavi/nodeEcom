@@ -6,3 +6,10 @@
 //Shop expand
 //Employee expand
 
+
+
+//migration
+//address --> userId should be optional 
+//invoice --> ordertype nullable & removed userid , added createdBy and creatorType
+
+

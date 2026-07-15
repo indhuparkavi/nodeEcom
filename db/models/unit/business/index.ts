@@ -50,30 +50,30 @@ export class UnitManagement {
         })
     }
 
-    async createUnit(body: Unit): Promise<Unit> {
+    async createUnit(body: Unit, transaction?: Transaction): Promise<Unit> {
         return new Promise(async (res, rej) => {
             try {
                 const err = this.validatorBody(body);
                 if (err?.length) {
                     return rej(new ApiError(`Bad Request, missing attributes are ${err.join(',')}`, StatusCodes.BAD_REQUEST))
                 }
-                const resp = await new UnitPersistor().create(body)
+                const resp = await new UnitPersistor().create(body, transaction);
                 res(resp);
             } catch (err) {
-                rej(err)
+                rej(err);
             }
         })
     }
 
-    async updateUnit(id: string, body: Unit, userId: string): Promise<string> {
+    async updateUnit(id: string, body: Unit, transaction?: Transaction): Promise<string> {
         return new Promise(async (res, rej) => {
-            const transaction = await sequelize.transaction();
+            // const transaction = await sequelize.transaction();
             try {
                 const resp = await new UnitPersistor().update(id, body, transaction);
-                await transaction.commit();
+                // await transaction.commit();
                 res(resp);
             } catch (err) {
-                await transaction.rollback();
+                // await transaction.rollback();
                 rej(err)
             }
         })
@@ -89,6 +89,9 @@ export class UnitManagement {
         }
         if (!body.warehouseId) {
             missingAttributes.push("warehouseId")
+        }
+        if (!body.status) {
+            missingAttributes.push("status")
         }
         return missingAttributes
     }

@@ -1,18 +1,17 @@
 import { CreationOptional, DataTypes, InferAttributes, InferCreationAttributes, Model, NonAttribute, UUIDV4 } from "sequelize";
 import { sequelize } from '../../../connection';
-import { User } from "../../user/entity";
 
 export class AddressModel extends Model<InferAttributes<AddressModel>, InferCreationAttributes<AddressModel>> {
     declare id: CreationOptional<string>;
-    declare addressType: string;
+    declare addressType?: "HOME" | "WORK" | "OTHER";
     declare street: string;
     declare city: string;
     declare state: string;
     declare country: string;
     declare zip: string;
-    declare userId: string;
-    declare default?: boolean;
-    declare user: NonAttribute<User>;
+    // declare userId: string;
+    // declare default?: boolean;
+    // declare user: NonAttribute<User>;
     declare createdAt: CreationOptional<Date>;
     declare updatedAt: CreationOptional<Date>;
 }
@@ -25,8 +24,8 @@ AddressModel.init({
         primaryKey: true
     },
     addressType: {
-        type: DataTypes.STRING,
-        allowNull: false,
+        type: DataTypes.ENUM("HOME", "WORK", "OTHER"),
+        defaultValue: "OTHER"
     },
     street: {
         type: DataTypes.STRING,
@@ -48,19 +47,19 @@ AddressModel.init({
         type: DataTypes.STRING,
         allowNull: false,
     },
-    default: {
-        type: DataTypes.BOOLEAN,
-    },
+    // default: {
+    //     type: DataTypes.BOOLEAN,
+    // },
     createdAt: DataTypes.DATE,
     updatedAt: {
         type: DataTypes.DATE,
         allowNull: false,
         defaultValue: new Date()
     },
-    userId: {
-        type: DataTypes.UUID,
-        allowNull: false
-    }
+    // userId: {
+    //     type: DataTypes.UUID,
+    //     allowNull: false
+    // }
 }, {
     tableName: 'addresses',
     sequelize

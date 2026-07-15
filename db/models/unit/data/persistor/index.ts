@@ -41,13 +41,13 @@ export class UnitPersistor {
         })
     }
 
-    async create(body: Unit): Promise<Unit> {
+    async create(body: Unit, transaction?: Transaction): Promise<Unit> {
         return new Promise(async (res, rej) => {
             try {
                 const resp = await UnitModel.create({
                     ...body,
                     createdAt: new Date()
-                } as any);
+                } as any, transaction ? { transaction } : {});
                 if (resp)
                     res(resp as any);
             } catch (err) {

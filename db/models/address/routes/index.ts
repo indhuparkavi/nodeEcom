@@ -11,9 +11,43 @@ export const addressRoute = Router();
 addressRoute.get('/user', verifyToken, userAccess,
     async (req: AuthRequest, res) => {
         try {
-            const id = req.user.id as string
             const manage = new AddressManagement();
-            res.send(new SuccessResponse(await manage.addressByUserId(id), 'Retrived successfully', StatusCodes.OK))
+            res.send(new SuccessResponse(await manage.addressByUserId(req.user.id), 'Retrived successfully', StatusCodes.OK))
+        } catch (err) {
+            errorHandler(err, res)
+        }
+    }
+)
+
+addressRoute.get('/default', verifyToken, userAccess,
+    async (req: AuthRequest, res) => {
+        try {
+            const manage = new AddressManagement();
+            res.send(new SuccessResponse(await manage.defaultAddressByUserId(req.user.id), 'Retrived successfully', StatusCodes.OK))
+        } catch (err) {
+            errorHandler(err, res)
+        }
+    }
+)
+
+addressRoute.get('/:id', verifyToken, userAccess,
+    async (req: AuthRequest, res) => {
+        try {
+            const id = req.params.id as string
+            const manage = new AddressManagement();
+            res.send(new SuccessResponse(await manage.address(id), 'Retrived successfully', StatusCodes.OK))
+        } catch (err) {
+            errorHandler(err, res)
+        }
+    }
+)
+
+addressRoute.post('/customer', verifyToken, userAccess,
+    async (req: AuthRequest, res) => {
+        try {
+            const body = req.body;
+            const manage = new AddressManagement();
+            res.send(new SuccessResponse(await manage.createAddressCustomer(body), 'Created successfully', StatusCodes.CREATED))
         } catch (err) {
             errorHandler(err, res)
         }
@@ -25,7 +59,7 @@ addressRoute.post('/', verifyToken, userAccess,
         try {
             const body = req.body;
             const manage = new AddressManagement();
-            res.send(new SuccessResponse(await manage.createAddressCustomer(body), 'Created successfully', StatusCodes.CREATED))
+            res.send(new SuccessResponse(await manage.createAddress(body), 'Created successfully', StatusCodes.CREATED))
         } catch (err) {
             errorHandler(err, res)
         }
@@ -38,7 +72,7 @@ addressRoute.put('/:id', verifyToken, userAccess,
             const id = req.params.id as string
             const body = req.body;
             const manage = new AddressManagement();
-            res.send(new SuccessResponse(await manage.updateAddress(id, body, req.user.id), 'Updated successfully', StatusCodes.ACCEPTED))
+            res.send(new SuccessResponse(await manage.updateAddress(id, body), 'Updated successfully', StatusCodes.ACCEPTED))
         } catch (err) {
             errorHandler(err, res)
         }
@@ -46,26 +80,14 @@ addressRoute.put('/:id', verifyToken, userAccess,
 )
 
 addressRoute.delete('/:id', verifyToken, userAccess,
-    async (req, res) => {
+    async (req: AuthRequest, res) => {
         try {
             const id = req.params.id as string
             const manage = new AddressManagement();
-            res.send(new SuccessResponse(await manage.deleteAddress(id), 'Deleted successfully', StatusCodes.ACCEPTED))
+            res.send(new SuccessResponse(await manage.deleteAddress(req.user.id, id), 'Deleted successfully', StatusCodes.ACCEPTED))
         } catch (err) {
             errorHandler(err, res)
         }
     }
 )
 
-addressRoute.get('/default', verifyToken, userAccess,
-    async (req, res) => {
-        try {
-            const id = req.params.id as string
-
-            const manage = new AddressManagement();
-            res.send(new SuccessResponse(await manage.deleteAddress(id), 'Retrived successfully', StatusCodes.ACCEPTED))
-        } catch (err) {
-            errorHandler(err, res)
-        }
-    }
-)

@@ -1,16 +1,19 @@
 import { Address } from "../../address/entity";
+import { Shop } from "../../shop/entity";
+import { Unit } from "../../unit/entity";
 
 export class Location {
     id?: string;
-    locationName: string;
-    locationType: 'WAREHOUSE' | 'SHOP';
+    name: string;
+    locationType: 'UNIT' | 'SHOP';
     address: Address;
+    locationInfo?: Unit | Shop;
     createdAt?: Date;
     updatedAt?: Date;
 
-    constructor(locationName: string, locationType: 'WAREHOUSE' | 'SHOP', address: Address, id?: string) {
+    constructor(name: string, locationType: 'UNIT' | 'SHOP', address: Address, id?: string) {
         this.id = id;
-        this.locationName = locationName;
+        this.name = name;
         this.locationType = locationType;
         this.address = address;
     }

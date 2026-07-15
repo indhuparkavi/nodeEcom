@@ -83,8 +83,8 @@ export class LocationManagement {
 
     validatorLocationBody(body: Location) {
         const missingAttributes = []
-        if (!body.locationName) {
-            missingAttributes.push("locationName")
+        if (!body.name) {
+            missingAttributes.push("name")
         }
         if (!body.locationType) {
             missingAttributes.push("locationType")
@@ -92,8 +92,8 @@ export class LocationManagement {
         if (!body.address) {
             missingAttributes.push("address")
         }
-        if (body.locationType && !['WAREHOUSE', 'SHOP'].includes(body.locationType)) {
-            missingAttributes.push("locationType must be WAREHOUSE or SHOP")
+        if (body.locationType && !['UNIT', 'SHOP'].includes(body.locationType)) {
+            missingAttributes.push("locationType must be UNIT or SHOP")
         }
         return missingAttributes
     }

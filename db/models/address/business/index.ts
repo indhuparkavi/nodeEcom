@@ -4,14 +4,16 @@ import { AddressPersistor } from "../data/persistor";
 import { Address } from "../entity";
 import { Transaction } from "sequelize";
 import { sequelize } from "../../../connection";
+import { UserAddressManagement } from "../../userAddress/business";
 
 
 export class AddressManagement {
 
-    async addressByUserId(id: string): Promise<Address[]> {
+
+    async address(id: string): Promise<Address> {
         return new Promise(async (res, rej) => {
             try {
-                const address = await new AddressPersistor().getByUserId(id);
+                const address = await new AddressPersistor().getById(id);
                 if (!address) {
                     return rej(new ApiError("Address not found", StatusCodes.NOT_FOUND))
                 }
@@ -22,59 +24,52 @@ export class AddressManagement {
         })
     }
 
-    async createAddressCustomer(address: Address): Promise<Address> {
+    async addressByUserId(userId: string): Promise<any[]> {
         return new Promise(async (res, rej) => {
             try {
-                const err = this.validatorAddressBody(address);
-                if (address?.user?.id) {
-                    const userAddress = await new AddressPersistor().getByUserId(address.user.id);
-                    if (userAddress.length) {
-                        address.default = false
-                    } else address.default = true;
-                    if (err?.length) {
-                        return rej(new ApiError(`Bad Request, missing attributes are ${err.join(',')}`, StatusCodes.BAD_REQUEST))
-                    }
-                    const addressInfo = await new AddressPersistor().create(address)
-                    res(addressInfo);
+                const addresses = await new UserAddressManagement().getByUserId(userId);
+                if (addresses.length == 0) {
+                    return rej(new ApiError("Address not found for given user", StatusCodes.NOT_FOUND))
                 }
+                res(addresses);
             } catch (err) {
                 rej(err)
             }
         })
     }
 
-    //    async createAddressCustomer(address: Address, transaction?: Transaction): Promise<Address> {
-    //     return new Promise(async (res, rej) => {
-    //         try {
-    //             const err = this.validatorAddressBody(address);
-    //             if (address?.user?.id) {
-    //                 const userAddress = await new AddressPersistor().getByUserId(address.user.id);
-    //                 if (userAddress.length) {
-    //                     address.default = false
-    //                 } else address.default = true;
-    //                 if (err?.length) {
-    //                     return rej(new ApiError(`Bad Request, missing attributes are ${err.join(',')}`, StatusCodes.BAD_REQUEST))
-    //                 }
-    //                 const addressInfo = await new AddressPersistor().create(address)
-    //                 res(addressInfo);
-    //             }
-    //         } catch (err) {
-    //             rej(err)
-    //         }
-    //     })
-    // }
+    async defaultAddressByUserId(userId: string): Promise<any> {
+        return new Promise(async (res, rej) => {
+            try {
+                const defaultAddress = await new UserAddressManagement().getUserDefaultAddress(userId);
+                res(defaultAddress);
+            } catch (err) {
+                rej(err)
+            }
+        })
+    }
 
-    async updateAddress(id: string, address: Address, userId: string): Promise<string> {
+
+    async createAddressCustomer(address: Address & { userId?: string; isDefault?: boolean }): Promise<Address> {
         return new Promise(async (res, rej) => {
             const transaction = await sequelize.transaction();
             try {
-                if (address.default) {
-                    const existingDefault = await new AddressPersistor().getByDefaultAddress(userId);
-                    if (existingDefault.id) {
-                        await new AddressPersistor().updateDefault(existingDefault.id, false, transaction);
-                    } else return rej(new ApiError(`Error on fetching existing default address`, StatusCodes.INTERNAL_SERVER_ERROR))
+                if (!address.userId) {
+                    return rej(new ApiError(`Bad Request, missing user id`, StatusCodes.BAD_REQUEST))
                 }
-                const addressInfo = await new AddressPersistor().update(id, address, transaction);
+                const err = this.validatorAddressBody(address);
+                if (err?.length) {
+                    return rej(new ApiError(`Bad Request, missing attributes are ${err.join(',')}`, StatusCodes.BAD_REQUEST))
+                }
+                const addressInfo = await new AddressPersistor().create(address, transaction)
+                if (address.userId && addressInfo.id) {
+                    const userAddressManagement = new UserAddressManagement();
+                    await userAddressManagement.create(address.userId, addressInfo.id, {
+                        isDefault: address.isDefault,
+                    }, transaction);
+                } else {
+                    return rej(new ApiError(`Bad Request, missing address id`, StatusCodes.BAD_REQUEST))
+                }
                 await transaction.commit();
                 res(addressInfo);
             } catch (err) {
@@ -84,10 +79,14 @@ export class AddressManagement {
         })
     }
 
-    async deleteAddress(id: string): Promise<number> {
+    async createAddress(address: Address): Promise<Address> {
         return new Promise(async (res, rej) => {
             try {
-                const addressInfo = await new AddressPersistor().delete(id);
+                const err = this.validatorAddressBody(address);
+                if (err?.length) {
+                    return rej(new ApiError(`Bad Request, missing attributes are ${err.join(',')}`, StatusCodes.BAD_REQUEST))
+                }
+                const addressInfo = await new AddressPersistor().create(address)
                 res(addressInfo);
             } catch (err) {
                 rej(err)
@@ -95,12 +94,47 @@ export class AddressManagement {
         })
     }
 
-    async deleteAddressByUser(userId: string, transaction?: Transaction): Promise<number> {
+    async updateAddress(id: string, address: Address): Promise<string> {
         return new Promise(async (res, rej) => {
             try {
-                const addressInfo = await new AddressPersistor().delete(userId);
+                const addressInfo = await new AddressPersistor().update(id, address);
                 res(addressInfo);
             } catch (err) {
+                rej(err)
+            }
+        })
+    }
+
+    async updateCustomerDefaultAddress(userId: string, addressId: string): Promise<string> {
+        return new Promise(async (res, rej) => {
+            const transaction = await sequelize.transaction();
+            try {
+                const userAddress = await new UserAddressManagement().getUserDefaultAddress(userId);
+
+                if (userAddress?.address?.id == addressId) {
+                    return rej(new ApiError(`Bad Request, already set as default`, StatusCodes.BAD_REQUEST))
+                }
+                const addressInfo = await new UserAddressManagement().updateDefaultAddress(userId, addressId, transaction);
+                await transaction.commit();
+                res(addressInfo);
+            } catch (err) {
+                await transaction.rollback();
+                rej(err)
+            }
+        })
+    }
+
+
+    async deleteAddress(userId: string, id: string): Promise<number> {
+        return new Promise(async (res, rej) => {
+            const transaction = await sequelize.transaction();
+            try {
+                const addressInfo = await new AddressPersistor().delete(id, transaction);
+                await new UserAddressManagement().delete(userId, id, transaction);
+                await transaction.commit();
+                res(addressInfo);
+            } catch (err) {
+                await transaction.rollback();
                 rej(err)
             }
         })
@@ -125,9 +159,6 @@ export class AddressManagement {
         }
         if (!address.zip) {
             missingAttributes.push("zip")
-        }
-        if (!address.user?.id) {
-            missingAttributes.push("user id")
         }
         return missingAttributes
     }

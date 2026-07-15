@@ -37,20 +37,20 @@ export class InvoiceManagement {
         })
     }
 
-    async invoiceByUserId(userId: string): Promise<Invoice[]> {
-        return new Promise(async (res, rej) => {
-            try {
-                const order = new SubCategoryManagement().getById(userId);
-                if (!order) {
-                    return rej(new ApiError('Subcategory not found', StatusCodes.NOT_FOUND))
-                }
-                const response = new InvoicePersistor().getByUserId(userId);
-                res(response);
-            } catch (err) {
-                rej(err)
-            }
-        })
-    }
+    // async invoiceByUserId(userId: string): Promise<Invoice[]> {
+    //     return new Promise(async (res, rej) => {
+    //         try {
+    //             const order = new SubCategoryManagement().getById(userId);
+    //             if (!order) {
+    //                 return rej(new ApiError('Subcategory not found', StatusCodes.NOT_FOUND))
+    //             }
+    //             const response = new InvoicePersistor().getByUserId(userId);
+    //             res(response);
+    //         } catch (err) {
+    //             rej(err)
+    //         }
+    //     })
+    // }
 
     async createInvoice(payload: Invoice): Promise<Invoice> {
         return new Promise(async (res, rej) => {
@@ -67,12 +67,12 @@ export class InvoiceManagement {
         })
     }
 
-    validatorBody(address: Invoice) {
+    validatorBody(invoice: Invoice) {
         const missingAttributes = []
-        if (!address.order) {
+        if (!invoice.invoiceNo) {
             missingAttributes.push("price")
         }
-        if (!address.user) {
+        if (!invoice.productId) {
             missingAttributes.push("description")
         }
         return missingAttributes

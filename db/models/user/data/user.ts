@@ -2,7 +2,6 @@ import { Model, InferAttributes, InferCreationAttributes, CreationOptional, Data
 import Role from "../../role/data/role";
 import ProfileModel from "../../profile/data";
 import { sequelize } from '../../../connection';
-import { AddressModel } from "../../address/data";
 
 export class UserModel extends Model<InferAttributes<UserModel>, InferCreationAttributes<UserModel>> {
     declare id: CreationOptional<string>;
@@ -49,6 +48,3 @@ Role.hasMany(UserModel, { foreignKey: 'roleId' });
 
 UserModel.hasOne(ProfileModel, { foreignKey: 'userId' });
 ProfileModel.belongsTo(UserModel, { foreignKey: 'userId' });
-
-UserModel.hasMany(AddressModel, { foreignKey: 'userId' });
-AddressModel.belongsTo(UserModel, { foreignKey: 'userId' });

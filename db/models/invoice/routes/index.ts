@@ -19,29 +19,29 @@ invoiceRoute.get('/:id', verifyToken,
     }
 )
 
-invoiceRoute.get('/user/:userId', verifyToken,
-    async (req, res) => {
-        try {
-            const id = req.params.userId as string;
-            const manage = new InvoiceManagement();
-            res.send(new SuccessResponse(await manage.invoiceByUserId(id), 'Retrived successfully', StatusCodes.OK))
-        } catch (err) {
-            errorHandler(err, res)
-        }
-    }
-)
+// invoiceRoute.get('/user/:userId', verifyToken,
+//     async (req, res) => {
+//         try {
+//             const id = req.params.userId as string;
+//             const manage = new InvoiceManagement();
+//             res.send(new SuccessResponse(await manage.invoiceByUserId(id), 'Retrived successfully', StatusCodes.OK))
+//         } catch (err) {
+//             errorHandler(err, res)
+//         }
+//     }
+// )
 
-invoiceRoute.get('/user/:orderId', verifyToken,
-    async (req, res) => {
-        try {
-            const id = req.params.orderId as string
-            const manage = new InvoiceManagement();
-            res.send(new SuccessResponse(await manage.invoiceByUserId(id), 'Retrived successfully', StatusCodes.OK))
-        } catch (err) {
-            errorHandler(err, res)
-        }
-    }
-)
+// invoiceRoute.get('/user/:orderId', verifyToken,
+//     async (req, res) => {
+//         try {
+//             const id = req.params.orderId as string
+//             const manage = new InvoiceManagement();
+//             res.send(new SuccessResponse(await manage.invoiceByUserId(id), 'Retrived successfully', StatusCodes.OK))
+//         } catch (err) {
+//             errorHandler(err, res)
+//         }
+//     }
+// )
 
 invoiceRoute.post('/', verifyToken,
     async (req, res) => {
