@@ -3,7 +3,6 @@ import { sequelize } from '../../../connection';
 
 export class ProfileModel extends Model<InferAttributes<ProfileModel>, InferCreationAttributes<ProfileModel>> {
     declare id: CreationOptional<string>;
-    declare userId: string;
     declare name: CreationOptional<string>;;
     declare contact: CreationOptional<string>;
     declare email: CreationOptional<string>;
@@ -25,10 +24,6 @@ ProfileModel.init({
     },
     name: {
         type: DataTypes.STRING,
-    },
-    userId: {
-        allowNull: false,
-        type: DataTypes.UUID
     },
     contact: {
         type: DataTypes.STRING,

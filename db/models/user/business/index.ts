@@ -9,29 +9,30 @@ import { Transaction } from "sequelize";
 import { AuthManagement } from "../../auth/business";
 import { Role as RoleEntity } from "../../role/entity";
 import { Role } from "../../../../permissions";
+import { profile } from "node:console";
 
 
 export const saltRound = 10
 
 export class UserManagement {
-    async users(requestedBy: User): Promise<User[]> {
-        return new Promise(async (res, rej) => {
-            try {
-                if (!this.hasAccess(requestedBy.role)) {
-                    throw new ApiError(`Forbidden`, StatusCodes.FORBIDDEN);
-                }
-                const users = await new UserPersistor().get();
-                if (!users) {
-                    return rej(new ApiError('User not found', StatusCodes.NOT_FOUND))
-                }
-                res(users)
-            } catch (err) {
-                rej(err)
-            }
-        })
-    }
+    // async users(requestedBy: User): Promise<User[]> {
+    //     return new Promise(async (res, rej) => {
+    //         try {
+    //             if (!this.hasAccess(requestedBy.role)) {
+    //                 throw new ApiError(`Forbidden`, StatusCodes.FORBIDDEN);
+    //             }
+    //             const users = await new UserPersistor().get();
+    //             if (!users) {
+    //                 return rej(new ApiError('User not found', StatusCodes.NOT_FOUND))
+    //             }
+    //             res(users)
+    //         } catch (err) {
+    //             rej(err)
+    //         }
+    //     })
+    // }
 
-    async user(id: string, loginUser?: User): Promise<User> {
+    async user(id: string): Promise<User> {
         return new Promise(async (res, rej) => {
             try {
                 const user = await new UserPersistor().getById(id);
@@ -39,22 +40,6 @@ export class UserManagement {
                 if (!user) {
                     return rej(new ApiError('User not found', StatusCodes.NOT_FOUND))
                 }
-
-                // if (!this.isUserPermitted(user, loginUser)) {
-                //     return rej(new ApiError("Forbidden: Permission denied", StatusCodes.FORBIDDEN))
-                // }
-                if (user) {
-                    const profile = await new ProfileManagement().profileByUserId(id);
-
-                    if (!profile) {
-                        return rej(new ApiError('Server error', StatusCodes.FAILED_DEPENDENCY))
-                    }
-                    res({
-                        id: user.id,
-                        role: user.role,
-                        profile,
-                    })
-                } else rej(new ApiError('User not found', StatusCodes.NOT_FOUND))
             } catch (err) {
                 rej(err)
             }
@@ -84,7 +69,6 @@ export class UserManagement {
                     await new ProfileManagement().createProfile({
                         contact: payload.contact,
                         email: payload.email,
-                        user: { id: userInfo.id, role: userInfo.role }
                     }, transaction)
                     await transaction.commit()
                 }
@@ -98,7 +82,11 @@ export class UserManagement {
     async create(payload: User, transaction?: Transaction): Promise<User> {
         return new Promise(async (res, rej) => {
             try {
-                const userInfo = await new UserPersistor().create(payload, transaction)
+                const transform = {
+                    ...payload,
+                    profileId: payload.profile?.id
+                }
+                const userInfo = await new UserPersistor().create(transform, transaction)
                 return res(userInfo)
             } catch (err) {
                 rej(err)
@@ -143,8 +131,3 @@ export class UserManagement {
         return user.id == loginUser.id
     }
 }
-
-//transaction
-//permissions - config
-//user flow fix
-//signup  

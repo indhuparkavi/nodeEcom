@@ -12,23 +12,23 @@ import { onlyAdmin } from "../../../middleware/onlyAdmin";
 
 export const userRoute = Router();
 
-userRoute.get('/', verifyToken, onlyAdmin,
-    async (req: AuthRequest, res) => {
-        try {
-            const manage = new UserManagement();
-            res.send(new SuccessResponse(await manage.users(req.user), 'Retrived successfully', StatusCodes.OK));
-        } catch (err) {
-            errorHandler(err, req)
-        }
-    }
-)
+// userRoute.get('/', verifyToken, onlyAdmin,
+//     async (req: AuthRequest, res) => {
+//         try {
+//             const manage = new UserManagement();
+//             res.send(new SuccessResponse(await manage.users(req.user), 'Retrived successfully', StatusCodes.OK));
+//         } catch (err) {
+//             errorHandler(err, req)
+//         }
+//     }
+// )
 
 userRoute.get('/:id', verifyToken, userAccess,
     async (req: AuthRequest, res) => {
         try {
             const id = req.params.id as string
             const manage = new UserManagement();
-            res.send(new SuccessResponse(await manage.user(id, req.user), 'Retrived successfully', StatusCodes.OK))
+            res.send(new SuccessResponse(await manage.user(id), 'Retrived successfully', StatusCodes.OK))
         } catch (err) {
             errorHandler(err, req)
         }
@@ -71,5 +71,3 @@ userRoute.put('/resetPassword', verifyToken, userAccess,
         }
     }
 )
-
-

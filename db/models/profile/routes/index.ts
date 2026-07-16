@@ -8,17 +8,17 @@ import { verifyToken, AuthRequest } from "../../../middleware/verifyToken";
 
 export const profileRoute = Router();
 
-profileRoute.get('/user', verifyToken, userAccess,
-    async (req: AuthRequest, res) => {
-        try {
-            const id = req.user.id as string
-            const manage = new ProfileManagement();
-            res.send(new SuccessResponse(await manage.profileByUserId(id), 'Retrived successfully', StatusCodes.OK))
-        } catch (err) {
-            errorHandler(err, res)
-        }
-    }
-)
+// profileRoute.get('/user', verifyToken, userAccess,
+//     async (req: AuthRequest, res) => {
+//         try {
+//             const id = req.user.id as string
+//             const manage = new ProfileManagement();
+//             res.send(new SuccessResponse(await manage.profileByUserId(id), 'Retrived successfully', StatusCodes.OK))
+//         } catch (err) {
+//             errorHandler(err, res)
+//         }
+//     }
+// )
 
 profileRoute.post('/', verifyToken, userAccess,
     async (req, res) => {

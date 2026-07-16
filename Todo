@@ -1,15 +1,19 @@
 //TODO
 
-//Store keeper - ordering
+//Validate on updating contact or email address
+// Store keeper - ordering
 // Shop keeper - ordering
 
-//Shop expand
-//Employee expand
+//Shop flow
+//Employee flow
 
 
 
 //migration
-//address --> userId should be optional 
+//address --> remove userId
+//user --> add profileId, addressId
+//profile --> remove userId
 //invoice --> ordertype nullable & removed userid , added createdBy and creatorType
+
 
 

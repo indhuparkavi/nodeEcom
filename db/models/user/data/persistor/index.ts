@@ -2,19 +2,22 @@ import UserModel from "../user";
 import { User } from "../../entity";
 import { Transaction } from "sequelize";
 import Role from "../../../role/data/role";
+import ProfileModel from "../../../profile/data";
 
 
 export class UserPersistor {
-    async get(): Promise<User[]> {
-        return new Promise(async (res, rej) => {
-            try {
-                const users = await UserModel.findAll();
-                res(users);
-            } catch (err) {
-                rej(err)
-            }
-        })
-    }
+
+    // async get(): Promise<User[]> {
+    //     return new Promise(async (res, rej) => {
+    //         try {
+    //             const users = await UserModel.findAll();
+    //             res(users);
+    //         } catch (err) {
+    //             rej(err)
+    //         }
+    //     })
+    // }
+
     async getById(id: string): Promise<User | null> {
         return new Promise(async (res, rej) => {
             try {
@@ -24,8 +27,13 @@ export class UserPersistor {
                         {
                             model: Role,
                             as: 'role',
-                            attributes: ['id', 'name']  // pick only what you need
-                        }
+                            attributes: ['id', 'name']
+                        },
+                        {
+                            model: ProfileModel,
+                            as: 'profile',
+                        },
+
                     ]
                 });
                 if (user) {
@@ -56,7 +64,6 @@ export class UserPersistor {
                 if (user)
                     res(user);
             } catch (err) {
-                console.log("persist:p", err)
                 rej(err)
             }
         })
