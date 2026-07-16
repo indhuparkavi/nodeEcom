@@ -9,6 +9,7 @@ export class Warehouse {
     status: string;
     storageCapacity: number;
     storageAvailable: number;
+    storageOccupied: number;
     supervisor?: Employee;
     contactNo?: string;
     createdAt?: Date;
@@ -20,6 +21,7 @@ export class Warehouse {
         status: string,
         storageCapacity: number,
         storageAvailable: number,
+        storageOccupied: number,
         contactNo: string,
         supervisor: Employee,
         id?: string
@@ -30,6 +32,7 @@ export class Warehouse {
         this.status = status;
         this.storageCapacity = storageCapacity;
         this.storageAvailable = storageAvailable;
+        this.storageOccupied = storageOccupied;
         this.contactNo = contactNo;
         this.supervisor = supervisor
     }

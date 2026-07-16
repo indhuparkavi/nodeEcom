@@ -88,6 +88,9 @@ export class UnitLocationManagement {
         if (!body.unitId) {
             missingAttributes.push("unitId")
         }
+        if (!body.status) {
+            missingAttributes.push("status")
+        }
         return missingAttributes
     }
 }

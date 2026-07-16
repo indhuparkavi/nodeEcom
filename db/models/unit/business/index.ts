@@ -67,13 +67,10 @@ export class UnitManagement {
 
     async updateUnit(id: string, body: Unit, transaction?: Transaction): Promise<string> {
         return new Promise(async (res, rej) => {
-            // const transaction = await sequelize.transaction();
             try {
                 const resp = await new UnitPersistor().update(id, body, transaction);
-                // await transaction.commit();
                 res(resp);
             } catch (err) {
-                // await transaction.rollback();
                 rej(err)
             }
         })
@@ -83,9 +80,6 @@ export class UnitManagement {
         const missingAttributes = []
         if (!body.name) {
             missingAttributes.push("name")
-        }
-        if (!body.storageType || body.storageType.length === 0) {
-            missingAttributes.push("storageType")
         }
         if (!body.warehouseId) {
             missingAttributes.push("warehouseId")

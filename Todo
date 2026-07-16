@@ -1,11 +1,16 @@
 //TODO
 
+//Delete feature for all
+
 //Validate on updating contact or email address
 // Store keeper - ordering
 // Shop keeper - ordering
 
 //Shop flow
 //Employee flow
+//Employe login: Create employee by admin --> auth, location, profile and employee tables --> send mail the random password (Todo password expired) --> role selection should be there
+//Warehouse edit enhancement
+//Warehouse/unit storage autocalculation;
 
 
 

@@ -44,8 +44,15 @@ export class LocationManagement {
                 if (err?.length) {
                     return rej(new ApiError(`Bad Request, missing attributes are ${err.join(',')}`, StatusCodes.BAD_REQUEST))
                 }
-                // const addressInfo = await new AddressManagement.
-                const resp = await new LocationPersistor().create(body, transaction);
+                const address = await new AddressManagement().createAddress(body.address, transaction);
+                if (!address.id) {
+                    return rej(new ApiError(`Internal server error`, StatusCodes.INTERNAL_SERVER_ERROR));
+                }
+                const transformedPayload = {
+                    ...body,
+                    address,
+                }
+                const resp = await new LocationPersistor().create(transformedPayload, transaction);
                 res(resp);
             } catch (err) {
                 rej(err)

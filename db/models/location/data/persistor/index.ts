@@ -48,7 +48,8 @@ export class LocationPersistor {
             try {
                 const resp = await LocationModel.create({
                     ...body,
-                    createdAt: new Date()
+                    createdAt: new Date(),
+                    addressId: body.address.id
                 } as any, { transaction: transaction });
                 if (resp)
                     res(resp as any);

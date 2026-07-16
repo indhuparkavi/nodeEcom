@@ -10,8 +10,9 @@ export class WarehouseModel extends Model<InferAttributes<WarehouseModel>, Infer
     declare status: string;
     declare storageCapacity: number;
     declare storageAvailable: number;
+    declare storageOccupied: number;
     declare contactNo?: string;
-    declare supervisorId: string;
+    declare supervisorId: CreationOptional<string>;
     declare supervisor: NonAttribute<Employee>;
     declare location: NonAttribute<Location>;
     declare createdAt: CreationOptional<Date>;
@@ -31,7 +32,6 @@ WarehouseModel.init({
     },
     supervisorId: {
         type: DataTypes.UUID,
-        allowNull: false,
     },
     locationId: {
         type: DataTypes.UUID,
@@ -50,6 +50,10 @@ WarehouseModel.init({
         allowNull: false,
     },
     storageAvailable: {
+        type: DataTypes.FLOAT,
+        allowNull: false,
+    },
+    storageOccupied: {
         type: DataTypes.FLOAT,
         allowNull: false,
     },

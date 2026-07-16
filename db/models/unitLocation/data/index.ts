@@ -1,6 +1,5 @@
 import { CreationOptional, DataTypes, InferAttributes, InferCreationAttributes, Model, NonAttribute, UUIDV4 } from "sequelize";
 import { sequelize } from '../../../connection';
-import { Address } from "../../address/entity";
 
 export class UnitLocationModel extends Model<InferAttributes<UnitLocationModel>, InferCreationAttributes<UnitLocationModel>> {
     declare id: CreationOptional<string>;
@@ -8,6 +7,7 @@ export class UnitLocationModel extends Model<InferAttributes<UnitLocationModel>,
     declare unitId: string;
     declare createdAt: CreationOptional<Date>;
     declare updatedAt: CreationOptional<Date>;
+    declare status: "Active" | "InActive" | "Maintence" | "Full" | "Reserved";
 }
 
 UnitLocationModel.init({
@@ -16,6 +16,10 @@ UnitLocationModel.init({
         defaultValue: UUIDV4,
         allowNull: false,
         primaryKey: true
+    },
+    status: {
+        type: DataTypes.STRING,
+        allowNull: false,
     },
     name: {
         type: DataTypes.STRING,

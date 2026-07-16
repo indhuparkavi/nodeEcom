@@ -79,14 +79,14 @@ export class AddressManagement {
         })
     }
 
-    async createAddress(address: Address): Promise<Address> {
+    async createAddress(address: Address, transaction?: Transaction): Promise<Address> {
         return new Promise(async (res, rej) => {
             try {
                 const err = this.validatorAddressBody(address);
                 if (err?.length) {
                     return rej(new ApiError(`Bad Request, missing attributes are ${err.join(',')}`, StatusCodes.BAD_REQUEST))
                 }
-                const addressInfo = await new AddressPersistor().create(address)
+                const addressInfo = await new AddressPersistor().create(address, transaction)
                 res(addressInfo);
             } catch (err) {
                 rej(err)

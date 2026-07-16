@@ -42,19 +42,13 @@ export class WarehouseManagement {
             try {
                 const err = this.validatorBody(body);
                 if (err?.length) {
-                    await transaction.rollback();
                     return rej(new ApiError(`Bad Request, missing attributes are ${err.join(',')}`, StatusCodes.BAD_REQUEST))
                 }
-
-                try {
-                    // const locationManagement = new LocationManagement();
-                    // const createdLocation = await locationManagement.createLocationWithTransaction(location, transaction);
-                    // body.location.id = createdLocation.id!;
-                } catch (err: any) {
-                    await transaction.rollback();
-                    return rej(err);
+                const locationManagement = new LocationManagement();
+                const createdLocation = await locationManagement.create(body.location, transaction);
+                if (!createdLocation.id) {
+                    return rej(new ApiError(`Internal server error`, StatusCodes.INTERNAL_SERVER_ERROR));
                 }
-
                 const resp = await new WarehousePersistor().create(body, transaction);
                 await transaction.commit();
                 res(resp);
@@ -85,9 +79,6 @@ export class WarehouseManagement {
         if (!body.name) {
             missingAttributes.push("name")
         }
-        if (!body.location.id) {
-            missingAttributes.push("locationId")
-        }
         if (!body.status) {
             missingAttributes.push("status")
         }
@@ -96,6 +87,9 @@ export class WarehouseManagement {
         }
         if (body.storageAvailable === undefined || body.storageAvailable === null) {
             missingAttributes.push("storageAvailable")
+        }
+        if (body.storageOccupied === undefined || body.storageOccupied === null) {
+            missingAttributes.push("storageOccupied")
         }
         return missingAttributes
     }

@@ -59,7 +59,7 @@ export class EmployeeManagement {
         if (employee.name) {
             missingAttributes.push("name")
         }
-        if (employee.roleId) {
+        if (employee.role?.id) {
             missingAttributes.push("roleId")
         }
         return missingAttributes
