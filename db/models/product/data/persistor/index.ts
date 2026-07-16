@@ -2,6 +2,7 @@ import { Transaction } from "sequelize";
 import ProductModel from "..";
 import SubCategoryModel from "../../../subCategory/data/subCategory";
 import { Product } from "../../entity";
+import { StockManagement } from "../../../stock/business";
 
 
 export class ProductPersistor {
@@ -22,7 +23,7 @@ export class ProductPersistor {
                 const response = await ProductModel.findOne({
                     where: { id: id },
                     include: [
-                        { model: SubCategoryModel }
+                        { model: SubCategoryModel, as: 'subCategory' }
                     ]
                 });
                 if (response)
@@ -100,16 +101,16 @@ export class ProductPersistor {
         })
     }
 
-    async delete(id: string): Promise<number> {
-        return new Promise(async (res, rej) => {
-            try {
-                const response = await ProductModel.destroy({
-                    where: { id: id }
-                });
-                res(response);
-            } catch (err) {
-                rej(err)
-            }
-        })
-    }
+    // async delete(id: string): Promise<number> {
+    //     return new Promise(async (res, rej) => {
+    //         try {
+    //             const response = await ProductModel.destroy({
+    //                 where: { id: id }
+    //             });
+    //             res(response);
+    //         } catch (err) {
+    //             rej(err)
+    //         }
+    //     })
+    // }
 }

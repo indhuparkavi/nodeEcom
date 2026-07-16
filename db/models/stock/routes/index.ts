@@ -8,10 +8,22 @@ import { userAccess } from "../../../middleware/verifyUserPermission";
 
 export const stockRouter = Router();
 
-stockRouter.get('/user', verifyToken, userAccess,
+stockRouter.get('/:id', verifyToken, userAccess,
     async (req: AuthRequest, res) => {
         try {
             const id = req.params.id as string
+            const manage = new StockManagement();
+            res.send(new SuccessResponse(await manage.stockById(id), 'Retrived successfully', StatusCodes.OK))
+        } catch (err) {
+            errorHandler(err, res)
+        }
+    }
+)
+
+stockRouter.get('/location/:locationId', verifyToken, userAccess,
+    async (req: AuthRequest, res) => {
+        try {
+            const id = req.params.locationId as string
             const manage = new StockManagement();
             res.send(new SuccessResponse(await manage.stockById(id), 'Retrived successfully', StatusCodes.OK))
         } catch (err) {
@@ -38,7 +50,7 @@ stockRouter.put('/:id', verifyToken, userAccess,
             const id = req.params.id as string
             const body = req.body;
             const manage = new StockManagement();
-            res.send(new SuccessResponse(await manage.updateStock(id, body, req.user.id), 'Updated successfully', StatusCodes.ACCEPTED))
+            res.send(new SuccessResponse(await manage.updateStock(id, body), 'Updated successfully', StatusCodes.ACCEPTED))
         } catch (err) {
             errorHandler(err, res)
         }

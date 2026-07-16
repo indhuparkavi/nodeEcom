@@ -1,6 +1,8 @@
 import { Transaction } from "sequelize";
 import { VariantModel } from "..";
 import { Variant } from "../../entity";
+import { SizeModel } from "../../../size/data";
+import { ColorModel } from "../../../color/data";
 
 
 export class VariantPersistor {
@@ -14,6 +16,7 @@ export class VariantPersistor {
             }
         })
     }
+
     async getById(id: string): Promise<Variant> {
         return new Promise(async (res, rej) => {
             try {
@@ -28,13 +31,37 @@ export class VariantPersistor {
         })
     }
 
-    async create(body: Variant): Promise<Variant> {
+    async getByProductId(productId: string): Promise<Variant> {
+        return new Promise(async (res, rej) => {
+            try {
+                const resp = await VariantModel.findOne({
+                    where: { productId },
+                    include: [
+                        {
+                            model: SizeModel,
+                            as: 'size'
+                        },
+                        {
+                            model: ColorModel,
+                            as: 'color'
+                        }
+                    ]
+                });
+                if (resp)
+                    res(resp);
+            } catch (err) {
+                rej(err)
+            }
+        })
+    }
+
+    async create(body: Variant, transaction?: Transaction): Promise<Variant> {
         return new Promise(async (res, rej) => {
             try {
                 const resp = await VariantModel.create({
                     ...body,
                     createdAt: new Date()
-                } as any);
+                } as any, transaction ? { transaction } : {});
                 if (resp)
                     res(resp as any);
             } catch (err) {

@@ -1,6 +1,7 @@
 import { Transaction } from "sequelize";
 import { StockModel } from "..";
 import { Stock } from "../../entity";
+import ProductModel from "../../../product/data";
 
 
 export class StockPersistor {
@@ -14,6 +15,7 @@ export class StockPersistor {
             }
         })
     }
+
     async getById(id: string): Promise<Stock> {
         return new Promise(async (res, rej) => {
             try {
@@ -28,13 +30,47 @@ export class StockPersistor {
         })
     }
 
-    async create(body: Stock): Promise<Stock> {
+    async getByLocationId(locationId: string): Promise<Stock> {
+        return new Promise(async (res, rej) => {
+            try {
+                const resp = await StockModel.findOne({
+                    where: { locationId },
+                    include: [
+                        {
+                            model: ProductModel,
+                            as: 'product'
+                        }
+                    ]
+                });
+                if (resp)
+                    res(resp);
+            } catch (err) {
+                rej(err)
+            }
+        })
+    }
+
+    async getByProductId(productId: string): Promise<Stock> {
+        return new Promise(async (res, rej) => {
+            try {
+                const resp = await StockModel.findOne({
+                    where: { productId }
+                });
+                if (resp)
+                    res(resp);
+            } catch (err) {
+                rej(err)
+            }
+        })
+    }
+
+    async create(body: Stock, transaction?: Transaction): Promise<Stock> {
         return new Promise(async (res, rej) => {
             try {
                 const resp = await StockModel.create({
                     ...body,
                     createdAt: new Date()
-                } as any);
+                } as any, transaction ? { transaction } : {});
                 if (resp)
                     res(resp as any);
             } catch (err) {

@@ -7,12 +7,8 @@ import SubCategoryModel from "../../subCategory/data/subCategory";
 class ProductModel extends Model<InferAttributes<ProductModel>, InferCreationAttributes<ProductModel>> {
     declare id: CreationOptional<string>;
     declare name: string;
-    declare price: number;
     declare description: string;
     declare type: CreationOptional<string>;
-    declare color: CreationOptional<string>;
-    declare image: string;
-    declare stock: string;
     declare subCategoryId: string;
     declare subCategory: NonAttribute<SubCategory>
     declare createdAt: CreationOptional<Date>;
@@ -34,27 +30,12 @@ ProductModel.init({
         type: DataTypes.STRING(200),
         allowNull: false
     },
-    price: {
-        type: DataTypes.INTEGER,
-        allowNull: false
-    },
     description: {
         type: DataTypes.STRING,
         allowNull: false
     },
     type: {
         type: DataTypes.STRING,
-    },
-    color: {
-        type: DataTypes.STRING,
-    },
-    image: {
-        type: DataTypes.STRING,
-        allowNull: false
-    },
-    stock: {
-        type: DataTypes.STRING,
-        allowNull: false
     },
     createdAt: DataTypes.DATE,
     updatedAt: {

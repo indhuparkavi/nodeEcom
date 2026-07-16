@@ -55,15 +55,15 @@ productRoute.put('/:id', verifyToken,
     }
 )
 
-productRoute.delete('/:id', verifyToken,
-    async (req, res) => {
-        try {
-            const id = req.params.id as string
-            const manage = new ProductManagement();
-            res.send(new SuccessResponse(await manage.deleteProduct(id), 'Deleted successfully', StatusCodes.ACCEPTED))
-        } catch (err) {
-            errorHandler(err, res)
-        }
-    }
-)
+// productRoute.delete('/:id', verifyToken,
+//     async (req, res) => {
+//         try {
+//             const id = req.params.id as string
+//             const manage = new ProductManagement();
+//             res.send(new SuccessResponse(await manage.deleteProduct(id), 'Deleted successfully', StatusCodes.ACCEPTED))
+//         } catch (err) {
+//             errorHandler(err, res)
+//         }
+//     }
+// )
 

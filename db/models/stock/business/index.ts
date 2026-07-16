@@ -22,14 +22,42 @@ export class StockManagement {
         })
     }
 
-    async createStock(stock: Stock): Promise<Stock> {
+    async stockByLocationId(locationId: string): Promise<Stock> {
+        return new Promise(async (res, rej) => {
+            try {
+                const stock = new StockPersistor().getById(locationId);
+                if (!stock) {
+                    return rej(new ApiError("Stock not found", StatusCodes.NOT_FOUND))
+                }
+                res(stock);
+            } catch (err) {
+                rej(err)
+            }
+        })
+    }
+
+    async stockByProductId(productId: string): Promise<Stock> {
+        return new Promise(async (res, rej) => {
+            try {
+                const stock = new StockPersistor().getByProductId(productId);
+                if (!stock) {
+                    return rej(new ApiError("Stock not found", StatusCodes.NOT_FOUND))
+                }
+                res(stock);
+            } catch (err) {
+                rej(err)
+            }
+        })
+    }
+
+    async createStock(stock: Stock, transaction?: Transaction): Promise<Stock> {
         return new Promise(async (res, rej) => {
             try {
                 const err = this.validatorStockBody(stock);
                 if (err?.length) {
                     return rej(new ApiError(`Bad Request, missing attributes are ${err.join(',')}`, StatusCodes.BAD_REQUEST))
                 }
-                const stockInfo = await new StockPersistor().create(stock)
+                const stockInfo = await new StockPersistor().create(stock, transaction)
                 res(stockInfo);
             } catch (err) {
                 rej(err)
@@ -37,7 +65,7 @@ export class StockManagement {
         })
     }
 
-    async updateStock(id: string, stock: Stock, userId: string): Promise<string> {
+    async updateStock(id: string, stock: Stock): Promise<string> {
         return new Promise(async (res, rej) => {
             const transaction = await sequelize.transaction();
             try {

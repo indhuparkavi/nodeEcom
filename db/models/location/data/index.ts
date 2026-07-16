@@ -5,12 +5,12 @@ import { Address } from "../../address/entity";
 export class LocationModel extends Model<InferAttributes<LocationModel>, InferCreationAttributes<LocationModel>> {
     declare id: CreationOptional<string>;
     declare name: string;
-    declare locationType: 'UNIT' | 'SHOP';
+    declare locationType: 'WarehouseUnit' | 'Shop' | 'Seller';
     declare addressId: string;
     declare address: NonAttribute<Address>;
     declare createdAt: CreationOptional<Date>;
     declare updatedAt: CreationOptional<Date>;
-    declare locationId: string; //UnitID
+    declare locationId?: string; //UnitID
 }
 
 LocationModel.init({
@@ -26,10 +26,9 @@ LocationModel.init({
     },
     locationId: {
         type: DataTypes.UUID,
-        allowNull: false,
     },
     locationType: {
-        type: DataTypes.ENUM('WAREHOUSE', 'SHOP'),
+        type: DataTypes.STRING,
         allowNull: false,
     },
     addressId: {

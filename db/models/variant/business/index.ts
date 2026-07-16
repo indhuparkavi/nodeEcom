@@ -2,9 +2,9 @@ import { StatusCodes } from "http-status-codes";
 import ApiError from "../../common/entitys";
 import { VariantPersistor } from "../data/persistor";
 import { Variant } from "../entity";
-import { Transaction } from "sequelize";
 import { sequelize } from "../../../connection";
-
+import { Transaction } from "sequelize";
+import { StockManagement } from "../../stock/business";
 
 export class VariantManagement {
 
@@ -22,14 +22,13 @@ export class VariantManagement {
         })
     }
 
-    async createVariant(body: Variant): Promise<Variant> {
+    async variantByProductId(productId: string): Promise<Variant> {
         return new Promise(async (res, rej) => {
             try {
-                const err = this.validatorBody(body);
-                if (err?.length) {
-                    return rej(new ApiError(`Bad Request, missing attributes are ${err.join(',')}`, StatusCodes.BAD_REQUEST))
+                const resp = new VariantPersistor().getByProductId(productId);
+                if (!resp) {
+                    return rej(new ApiError("Invaild ID", StatusCodes.NOT_FOUND))
                 }
-                const resp = await new VariantPersistor().create(body)
                 res(resp);
             } catch (err) {
                 rej(err)
@@ -37,7 +36,29 @@ export class VariantManagement {
         })
     }
 
-    async updateVariant(id: string, body: Variant, userId: string): Promise<string> {
+
+    async createVariant(body: any, transaction?: Transaction): Promise<Variant> {
+        return new Promise(async (res, rej) => {
+            try {
+                const err = this.validatorBody(body);
+                if (err?.length) {
+                    return rej(new ApiError(`Bad Request, missing attributes are ${err.join(',')}`, StatusCodes.BAD_REQUEST))
+                }
+
+                const stock = await new StockManagement().createStock(body.stock, transaction);
+                const payload = {
+                    ...body,
+                    stockId: stock.id
+                }
+                const resp = await new VariantPersistor().create(payload, transaction)
+                res(resp);
+            } catch (err) {
+                rej(err);
+            }
+        })
+    }
+
+    async updateVariant(id: string, body: Variant): Promise<string> {
         return new Promise(async (res, rej) => {
             const transaction = await sequelize.transaction();
             try {
@@ -56,8 +77,11 @@ export class VariantManagement {
         if (body.price === undefined || body.price === null) {
             missingAttributes.push("price")
         }
-        if (!body.productId) {
+        if (!body.product?.id) {
             missingAttributes.push("productId")
+        }
+        if (!body.stock.id) {
+            missingAttributes.push("stockId")
         }
         return missingAttributes
     }
