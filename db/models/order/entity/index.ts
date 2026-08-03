@@ -2,19 +2,26 @@ import { User } from "../../user/entity";
 
 export class Order {
     id?: string;
-    code?: string;
-    user: User;
+    orderNo?: string;
+    customer?: User;
     quantity: number;
-    status: string;
-    sellingPrice: number;
+    status: "Pending" | "cancelled" | "Completed";
+    price: number;
     orderedDate: Date;
     updatedAt?: Date;
-    constructor(code: string, quantity: number, sellingPrice: number, status: string, orderedDate: Date, user: User) {
-        this.code = code;
+    orderedBy: string;
+    orderType: 'Purchase' | 'Transfer' | 'Sales';
+    supplierName?: string;
+    fromLocationId?: string;
+    toLocationId?: string;
+    constructor(orderedBy: string, orderType: 'Purchase' | 'Transfer' | 'Sales', orderNo: string, quantity: number, price: number, status: "Pending" | "cancelled" | "Completed", orderedDate: Date, customer: User) {
+        this.orderNo = orderNo;
         this.quantity = quantity;
-        this.sellingPrice = sellingPrice;
+        this.price = price;
         this.orderedDate = orderedDate;
         this.status = status;
-        this.user = user;
+        this.customer = customer;
+        this.orderedBy = orderedBy;
+        this.orderType = orderType;
     }
 }

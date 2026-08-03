@@ -3,48 +3,68 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.AddressManagement = void 0;
+exports.WarehouseManagement = void 0;
 const http_status_codes_1 = require("http-status-codes");
 const entitys_1 = __importDefault(require("../../common/entitys"));
 const persistor_1 = require("../data/persistor");
 const connection_1 = require("../../../connection");
-class AddressManagement {
-    async addressByUserId(id) {
+const business_1 = require("../../location/business");
+class WarehouseManagement {
+    async warehouses() {
         return new Promise(async (res, rej) => {
             try {
-                const address = new persistor_1.AddressPersistor().getByUserId(id);
-                if (!address) {
-                    return rej(new entitys_1.default("Address not found", http_status_codes_1.StatusCodes.NOT_FOUND));
+                const resp = await new persistor_1.WarehousePersistor().get();
+                if (!resp) {
+                    return rej(new entitys_1.default("No data found", http_status_codes_1.StatusCodes.NOT_FOUND));
                 }
-                res(address);
+                res(resp);
             }
             catch (err) {
                 rej(err);
             }
         });
     }
-    async createAddress(address) {
+    async warehouseById(id) {
         return new Promise(async (res, rej) => {
             try {
-                const err = this.validatorAddressBody(address);
-                if (err?.length) {
-                    return rej(new entitys_1.default(`Bad Request, missing attributes are ${err.join(',')}`, http_status_codes_1.StatusCodes.BAD_REQUEST));
+                const resp = await new persistor_1.WarehousePersistor().getById(id);
+                if (!resp) {
+                    return rej(new entitys_1.default("Invaild id", http_status_codes_1.StatusCodes.NOT_FOUND));
                 }
-                const addressInfo = await new persistor_1.AddressPersistor().create(address);
-                res(addressInfo);
+                res(resp);
             }
             catch (err) {
                 rej(err);
             }
         });
     }
-    async updateAddress(id, address, userId) {
+    async createWarehouse(body) {
         return new Promise(async (res, rej) => {
             const transaction = await connection_1.sequelize.transaction();
             try {
-                const addressInfo = await new persistor_1.AddressPersistor().update(id, address, transaction);
+                const err = this.validatorBody(body);
+                if (err?.length) {
+                    await transaction.rollback();
+                    return rej(new entitys_1.default(`Bad Request, missing attributes are ${err.join(',')}`, http_status_codes_1.StatusCodes.BAD_REQUEST));
+                }
+                const locationManagement = new business_1.LocationManagement();
+                let locationId = body.locationId;
+                if (body.location) {
+                    const createdLocation = await locationManagement.create(body.location, transaction);
+                    locationId = createdLocation.id;
+                }
+                if (!locationId) {
+                    await transaction.rollback();
+                    return rej(new entitys_1.default(`Location is required`, http_status_codes_1.StatusCodes.BAD_REQUEST));
+                }
+                const payload = {
+                    ...body,
+                    locationId,
+                };
+                delete payload.location;
+                const resp = await new persistor_1.WarehousePersistor().create(payload, transaction);
                 await transaction.commit();
-                res(addressInfo);
+                res(resp);
             }
             catch (err) {
                 await transaction.rollback();
@@ -52,47 +72,39 @@ class AddressManagement {
             }
         });
     }
-    async deleteAddress(id) {
+    async updateWarehouse(id, body, userId) {
         return new Promise(async (res, rej) => {
+            const transaction = await connection_1.sequelize.transaction();
             try {
-                const addressInfo = new persistor_1.AddressPersistor().delete(id);
-                res(addressInfo);
+                const resp = await new persistor_1.WarehousePersistor().update(id, body, transaction);
+                await transaction.commit();
+                res(resp);
             }
             catch (err) {
+                await transaction.rollback();
                 rej(err);
             }
         });
     }
-    async deleteAddressByUser(userId, transaction) {
-        return new Promise(async (res, rej) => {
-            try {
-                const addressInfo = new persistor_1.AddressPersistor().delete(userId);
-                res(addressInfo);
-            }
-            catch (err) {
-                rej(err);
-            }
-        });
-    }
-    validatorAddressBody(address) {
+    validatorBody(body) {
         const missingAttributes = [];
-        if (!address.name) {
+        if (!body.name) {
             missingAttributes.push("name");
         }
-        if (!address.location) {
-            missingAttributes.push("location");
-        }
-        if (!address.status) {
+        if (!body.status) {
             missingAttributes.push("status");
         }
-        if (address.storageCapacity === undefined || address.storageCapacity === null) {
+        if (body.storageCapacity === undefined || body.storageCapacity === null) {
             missingAttributes.push("storageCapacity");
         }
-        if (address.storageAvailable === undefined || address.storageAvailable === null) {
+        if (body.storageAvailable === undefined || body.storageAvailable === null) {
             missingAttributes.push("storageAvailable");
+        }
+        if (body.storageOccupied === undefined || body.storageOccupied === null) {
+            missingAttributes.push("storageOccupied");
         }
         return missingAttributes;
     }
 }
-exports.AddressManagement = AddressManagement;
+exports.WarehouseManagement = WarehouseManagement;
 //# sourceMappingURL=index.js.map

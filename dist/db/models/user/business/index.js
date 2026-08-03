@@ -14,46 +14,29 @@ const business_2 = require("../../auth/business");
 const permissions_1 = require("../../../../permissions");
 exports.saltRound = 10;
 class UserManagement {
-    async users(requestedBy) {
-        return new Promise(async (res, rej) => {
-            try {
-                if (!this.hasAccess(requestedBy.role)) {
-                    throw new entitys_1.default(`Forbidden`, http_status_codes_1.StatusCodes.FORBIDDEN);
-                }
-                const users = await new persistor_1.UserPersistor().get();
-                if (!users) {
-                    return rej(new entitys_1.default('User not found', http_status_codes_1.StatusCodes.NOT_FOUND));
-                }
-                res(users);
-            }
-            catch (err) {
-                rej(err);
-            }
-        });
-    }
-    async user(id, loginUser) {
+    // async users(requestedBy: User): Promise<User[]> {
+    //     return new Promise(async (res, rej) => {
+    //         try {
+    //             if (!this.hasAccess(requestedBy.role)) {
+    //                 throw new ApiError(`Forbidden`, StatusCodes.FORBIDDEN);
+    //             }
+    //             const users = await new UserPersistor().get();
+    //             if (!users) {
+    //                 return rej(new ApiError('User not found', StatusCodes.NOT_FOUND))
+    //             }
+    //             res(users)
+    //         } catch (err) {
+    //             rej(err)
+    //         }
+    //     })
+    // }
+    async user(id) {
         return new Promise(async (res, rej) => {
             try {
                 const user = await new persistor_1.UserPersistor().getById(id);
                 if (!user) {
                     return rej(new entitys_1.default('User not found', http_status_codes_1.StatusCodes.NOT_FOUND));
                 }
-                // if (!this.isUserPermitted(user, loginUser)) {
-                //     return rej(new ApiError("Forbidden: Permission denied", StatusCodes.FORBIDDEN))
-                // }
-                if (user) {
-                    const profile = await new business_1.ProfileManagement().profileByUserId(id);
-                    if (!profile) {
-                        return rej(new entitys_1.default('Server error', http_status_codes_1.StatusCodes.FAILED_DEPENDENCY));
-                    }
-                    res({
-                        id: user.id,
-                        role: user.role,
-                        profile,
-                    });
-                }
-                else
-                    rej(new entitys_1.default('User not found', http_status_codes_1.StatusCodes.NOT_FOUND));
             }
             catch (err) {
                 rej(err);
@@ -82,7 +65,6 @@ class UserManagement {
                     await new business_1.ProfileManagement().createProfile({
                         contact: payload.contact,
                         email: payload.email,
-                        user: { id: userInfo.id, role: userInfo.role }
                     }, transaction);
                     await transaction.commit();
                 }
@@ -96,7 +78,11 @@ class UserManagement {
     async create(payload, transaction) {
         return new Promise(async (res, rej) => {
             try {
-                const userInfo = await new persistor_1.UserPersistor().create(payload, transaction);
+                const transform = {
+                    ...payload,
+                    profileId: payload.profile?.id
+                };
+                const userInfo = await new persistor_1.UserPersistor().create(transform, transaction);
                 return res(userInfo);
             }
             catch (err) {
@@ -138,8 +124,4 @@ class UserManagement {
     }
 }
 exports.UserManagement = UserManagement;
-//transaction
-//permissions - config
-//user flow fix
-//signup  
 //# sourceMappingURL=index.js.map

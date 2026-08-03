@@ -1,12 +1,11 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.AddressModel = exports.LedgerModel = void 0;
+exports.LedgerModel = void 0;
 const sequelize_1 = require("sequelize");
 const connection_1 = require("../../../connection");
 class LedgerModel extends sequelize_1.Model {
 }
 exports.LedgerModel = LedgerModel;
-exports.AddressModel = LedgerModel;
 LedgerModel.init({
     id: {
         type: sequelize_1.DataTypes.UUID,
@@ -48,11 +47,12 @@ LedgerModel.init({
     description: {
         type: sequelize_1.DataTypes.TEXT,
     },
-    locationType: {
-        type: sequelize_1.DataTypes.STRING,
-    },
     locationId: {
         type: sequelize_1.DataTypes.UUID,
+        references: {
+            model: 'locations',
+            key: 'id'
+        }
     },
     type: {
         type: sequelize_1.DataTypes.STRING,

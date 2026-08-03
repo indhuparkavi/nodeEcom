@@ -1,12 +1,11 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.AddressModel = exports.ShopModel = void 0;
+exports.ShopModel = void 0;
 const sequelize_1 = require("sequelize");
 const connection_1 = require("../../../connection");
 class ShopModel extends sequelize_1.Model {
 }
 exports.ShopModel = ShopModel;
-exports.AddressModel = ShopModel;
 ShopModel.init({
     id: {
         type: sequelize_1.DataTypes.UUID,
@@ -14,9 +13,13 @@ ShopModel.init({
         allowNull: false,
         primaryKey: true
     },
-    address: {
-        type: sequelize_1.DataTypes.STRING,
+    locationId: {
+        type: sequelize_1.DataTypes.UUID,
         allowNull: false,
+        references: {
+            model: 'locations',
+            key: 'id'
+        }
     },
     contactNo: {
         type: sequelize_1.DataTypes.STRING,

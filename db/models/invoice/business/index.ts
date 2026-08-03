@@ -1,17 +1,16 @@
 import { StatusCodes } from "http-status-codes";
 import ApiError from "../../common/entitys";
-import { SubCategoryManagement } from "../../subCategory/services";
 import { Invoice } from "../entity";
 import { InvoicePersistor } from "../data/persistor";
-
+import { Transaction } from "sequelize";
+import { OrderPersistor } from "../../order/data/persistor";
 
 export class InvoiceManagement {
-
 
     async InvoiceById(id: string): Promise<Invoice> {
         return new Promise(async (res, rej) => {
             try {
-                const response = new InvoicePersistor().getById(id);
+                const response = await new InvoicePersistor().getById(id);
                 if (!response) {
                     return rej(new ApiError("Invoice not found", StatusCodes.NOT_FOUND))
                 }
@@ -25,11 +24,11 @@ export class InvoiceManagement {
     async invoiceByOrderId(orderId: string): Promise<Invoice> {
         return new Promise(async (res, rej) => {
             try {
-                const order = new SubCategoryManagement().getById(orderId);
+                const order = await new OrderPersistor().getById(orderId);
                 if (!order) {
-                    return rej(new ApiError('Subcategory not found', StatusCodes.NOT_FOUND))
+                    return rej(new ApiError('Order not found', StatusCodes.NOT_FOUND))
                 }
-                const response = new InvoicePersistor().getByOrderId(orderId);
+                const response = await new InvoicePersistor().getByOrderId(orderId);
                 res(response);
             } catch (err) {
                 rej(err)
@@ -37,29 +36,14 @@ export class InvoiceManagement {
         })
     }
 
-    // async invoiceByUserId(userId: string): Promise<Invoice[]> {
-    //     return new Promise(async (res, rej) => {
-    //         try {
-    //             const order = new SubCategoryManagement().getById(userId);
-    //             if (!order) {
-    //                 return rej(new ApiError('Subcategory not found', StatusCodes.NOT_FOUND))
-    //             }
-    //             const response = new InvoicePersistor().getByUserId(userId);
-    //             res(response);
-    //         } catch (err) {
-    //             rej(err)
-    //         }
-    //     })
-    // }
-
-    async createInvoice(payload: Invoice): Promise<Invoice> {
+    async createInvoice(payload: Invoice, transaction?: Transaction): Promise<Invoice> {
         return new Promise(async (res, rej) => {
             try {
                 const err = this.validatorBody(payload);
                 if (err?.length) {
                     return rej(new ApiError(`Bad Request, missing attributes are ${err.join(',')}`, StatusCodes.BAD_REQUEST))
                 }
-                const response = new InvoicePersistor().create(payload)
+                const response = await new InvoicePersistor().create(payload, transaction)
                 res(response);
             } catch (err) {
                 rej(err)
@@ -70,13 +54,15 @@ export class InvoiceManagement {
     validatorBody(invoice: Invoice) {
         const missingAttributes = []
         if (!invoice.invoiceNo) {
-            missingAttributes.push("price")
+            missingAttributes.push("invoiceNo")
         }
         if (!invoice.productId) {
-            missingAttributes.push("description")
+            missingAttributes.push("productId")
+        }
+        if (!invoice.createdBy) {
+            missingAttributes.push("createdBy")
         }
         return missingAttributes
     }
-
 }
 

@@ -1,5 +1,7 @@
 import { CreationOptional, DataTypes, InferAttributes, InferCreationAttributes, Model, UUIDV4 } from "sequelize";
 import { sequelize } from '../../../connection';
+import { LocationModel } from "../../location/data";
+import ProductModel from "../../product/data";
 
 export class StockModel extends Model<InferAttributes<StockModel>, InferCreationAttributes<StockModel>> {
     declare id: CreationOptional<string>;
@@ -60,4 +62,10 @@ StockModel.init({
 }, {
     tableName: 'stocks',
     sequelize
-})
+});
+
+StockModel.belongsTo(LocationModel, { foreignKey: "stockId" });
+LocationModel.hasMany(StockModel, { foreignKey: "stockId" });
+
+StockModel.belongsTo(ProductModel, { foreignKey: "productId" });
+ProductModel.hasMany(StockModel, { foreignKey: "productId" });

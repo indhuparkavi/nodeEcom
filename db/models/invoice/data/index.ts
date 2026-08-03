@@ -23,7 +23,6 @@ class InvoiceModel extends Model<InferAttributes<InvoiceModel>, InferCreationAtt
     declare createdAt: CreationOptional<Date>;
     declare updatedAt: CreationOptional<Date>;
     declare createdBy: string;
-    declare creatorType: "User" | "Employee";
 }
 
 InvoiceModel.init({
@@ -61,10 +60,6 @@ InvoiceModel.init({
         type: DataTypes.UUID,
         allowNull: false
     },
-    creatorType: {
-        type: DataTypes.UUID,
-        allowNull: false
-    },
     createdAt: DataTypes.DATE,
     updatedAt: {
         type: DataTypes.DATE,
@@ -78,5 +73,5 @@ InvoiceModel.init({
 
 export default InvoiceModel;
 
-UserModel.hasMany(InvoiceModel, { foreignKey: 'userId' });
-InvoiceModel.belongsTo(UserModel, { foreignKey: 'userId' });
+UserModel.hasMany(InvoiceModel, { foreignKey: 'createdBy' });
+InvoiceModel.belongsTo(UserModel, { foreignKey: 'createdBy' });

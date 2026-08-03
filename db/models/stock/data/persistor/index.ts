@@ -3,13 +3,12 @@ import { StockModel } from "..";
 import { Stock } from "../../entity";
 import ProductModel from "../../../product/data";
 
-
 export class StockPersistor {
     async get(): Promise<Stock[]> {
         return new Promise(async (res, rej) => {
             try {
                 const resp = await StockModel.findAll();
-                res(resp);
+                res(resp as any);
             } catch (err) {
                 rej(err)
             }
@@ -23,7 +22,7 @@ export class StockPersistor {
                     where: { id: id }
                 });
                 if (resp)
-                    res(resp);
+                    res(resp as any);
             } catch (err) {
                 rej(err)
             }
@@ -43,7 +42,7 @@ export class StockPersistor {
                     ]
                 });
                 if (resp)
-                    res(resp);
+                    res(resp as any);
             } catch (err) {
                 rej(err)
             }
@@ -57,7 +56,20 @@ export class StockPersistor {
                     where: { productId }
                 });
                 if (resp)
-                    res(resp);
+                    res(resp as any);
+            } catch (err) {
+                rej(err)
+            }
+        })
+    }
+
+    async getByProductAndLocation(productId: string, locationId: string): Promise<Stock | null> {
+        return new Promise(async (res, rej) => {
+            try {
+                const resp = await StockModel.findOne({
+                    where: { productId, locationId }
+                });
+                res(resp as any);
             } catch (err) {
                 rej(err)
             }

@@ -17,6 +17,10 @@ WasteModel.init({
         type: sequelize_1.DataTypes.STRING,
         allowNull: false,
     },
+    supervisorId: {
+        type: sequelize_1.DataTypes.UUID,
+        allowNull: false,
+    },
     quantity: {
         type: sequelize_1.DataTypes.INTEGER,
         allowNull: false,
@@ -26,10 +30,6 @@ WasteModel.init({
         allowNull: false,
     },
     productId: {
-        type: sequelize_1.DataTypes.UUID,
-        allowNull: false,
-    },
-    unitId: {
         type: sequelize_1.DataTypes.UUID,
         allowNull: false,
     },

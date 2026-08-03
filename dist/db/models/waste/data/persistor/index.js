@@ -6,8 +6,8 @@ class WastePersistor {
     async get() {
         return new Promise(async (res, rej) => {
             try {
-                const addresses = await __1.WasteModel.findAll();
-                res(addresses);
+                const resp = await __1.WasteModel.findAll();
+                res(resp);
             }
             catch (err) {
                 rej(err);
@@ -17,45 +17,18 @@ class WastePersistor {
     async getById(id) {
         return new Promise(async (res, rej) => {
             try {
-                const address = await __1.WasteModel.findOne({
+                const resp = await __1.WasteModel.findOne({
                     where: { id: id }
                 });
-                if (address)
-                    res(address);
+                if (resp)
+                    res(resp);
             }
             catch (err) {
                 rej(err);
             }
         });
     }
-    async getByUserId(userId) {
-        return new Promise(async (res, rej) => {
-            try {
-                const address = await __1.WasteModel.findAll({
-                    where: { userId: userId }
-                });
-                res(address);
-            }
-            catch (err) {
-                rej(err);
-            }
-        });
-    }
-    async getByDefaultAddress(userId) {
-        return new Promise(async (res, rej) => {
-            try {
-                const address = await __1.WasteModel.findOne({
-                    where: { userId: userId, default: true }
-                });
-                if (address)
-                    res(address);
-            }
-            catch (err) {
-                rej(err);
-            }
-        });
-    }
-    async create(addressInfo) {
+    async create(body) {
         return new Promise(async (res, rej) => {
             try {
             }
@@ -64,44 +37,15 @@ class WastePersistor {
             }
         });
     }
-    async update(id, address, transaction) {
+    async update(id, body, transaction) {
         return new Promise(async (res, rej) => {
             try {
-                const addressInfo = await __1.WasteModel.update(address, {
+                const resp = await __1.WasteModel.update(body, {
                     where: { id: id },
                     transaction: transaction
                 });
-                if (addressInfo[0] > 0)
+                if (resp[0] > 0)
                     res(id);
-            }
-            catch (err) {
-                rej(err);
-            }
-        });
-    }
-    async updateDefault(id, isDefault, transaction) {
-        return new Promise(async (res, rej) => {
-            try {
-                const addressInfo = await __1.WasteModel.update({ default: isDefault }, {
-                    where: { id: id },
-                    transaction: transaction
-                });
-                if (addressInfo[0] > 0)
-                    res(id);
-            }
-            catch (err) {
-                rej(err);
-            }
-        });
-    }
-    async delete(id, transaction) {
-        return new Promise(async (res, rej) => {
-            try {
-                const address = await __1.WasteModel.destroy({
-                    where: { id: id },
-                    transaction: transaction
-                });
-                res(address);
             }
             catch (err) {
                 rej(err);

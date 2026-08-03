@@ -5,13 +5,12 @@ import { Stock } from "../entity";
 import { Transaction } from "sequelize";
 import { sequelize } from "../../../connection";
 
-
 export class StockManagement {
 
     async stockById(id: string): Promise<Stock> {
         return new Promise(async (res, rej) => {
             try {
-                const stock = new StockPersistor().getById(id);
+                const stock = await new StockPersistor().getById(id);
                 if (!stock) {
                     return rej(new ApiError("Stock not found", StatusCodes.NOT_FOUND))
                 }
@@ -25,7 +24,7 @@ export class StockManagement {
     async stockByLocationId(locationId: string): Promise<Stock> {
         return new Promise(async (res, rej) => {
             try {
-                const stock = new StockPersistor().getById(locationId);
+                const stock = await new StockPersistor().getByLocationId(locationId);
                 if (!stock) {
                     return rej(new ApiError("Stock not found", StatusCodes.NOT_FOUND))
                 }
@@ -39,7 +38,7 @@ export class StockManagement {
     async stockByProductId(productId: string): Promise<Stock> {
         return new Promise(async (res, rej) => {
             try {
-                const stock = new StockPersistor().getByProductId(productId);
+                const stock = await new StockPersistor().getByProductId(productId);
                 if (!stock) {
                     return rej(new ApiError("Stock not found", StatusCodes.NOT_FOUND))
                 }
@@ -74,6 +73,81 @@ export class StockManagement {
                 res(stockInfo);
             } catch (err) {
                 await transaction.rollback();
+                rej(err)
+            }
+        })
+    }
+
+    async reserveStock(productId: string, locationId: string, quantity: number, transaction?: Transaction): Promise<Stock> {
+        return new Promise(async (res, rej) => {
+            try {
+                const stock = await new StockPersistor().getByProductAndLocation(productId, locationId);
+                if (!stock) {
+                    return rej(new ApiError("Stock not found", StatusCodes.NOT_FOUND))
+                }
+                const available = Number(stock.quantityAvailable || 0);
+                const reserved = Number(stock.quantityReserved || 0);
+                if (available < quantity) {
+                    return rej(new ApiError("Insufficient stock availability", StatusCodes.BAD_REQUEST))
+                }
+                const updatedStock = {
+                    ...stock,
+                    quantityAvailable: available - quantity,
+                    quantityReserved: reserved + quantity,
+                } as any;
+                await new StockPersistor().update(stock.id!, updatedStock, transaction);
+                res(updatedStock);
+            } catch (err) {
+                rej(err)
+            }
+        })
+    }
+
+    async releaseStock(productId: string, locationId: string, quantity: number, transaction?: Transaction): Promise<Stock> {
+        return new Promise(async (res, rej) => {
+            try {
+                const stock = await new StockPersistor().getByProductAndLocation(productId, locationId);
+                if (!stock) {
+                    return rej(new ApiError("Stock not found", StatusCodes.NOT_FOUND))
+                }
+                const available = Number(stock.quantityAvailable || 0);
+                const reserved = Number(stock.quantityReserved || 0);
+                const nextReserved = Math.max(0, reserved - quantity);
+                const updatedStock = {
+                    ...stock,
+                    quantityReserved: nextReserved,
+                    quantityAvailable: available + quantity,
+                } as any;
+                await new StockPersistor().update(stock.id!, updatedStock, transaction);
+                res(updatedStock);
+            } catch (err) {
+                rej(err)
+            }
+        })
+    }
+
+    async deductStock(productId: string, locationId: string, quantity: number, transaction?: Transaction): Promise<Stock> {
+        return new Promise(async (res, rej) => {
+            try {
+                const stock = await new StockPersistor().getByProductAndLocation(productId, locationId);
+                if (!stock) {
+                    return rej(new ApiError("Stock not found", StatusCodes.NOT_FOUND))
+                }
+                const available = Number(stock.quantityAvailable || 0);
+                const reserved = Number(stock.quantityReserved || 0);
+                if (available + reserved < quantity) {
+                    return rej(new ApiError("Insufficient stock", StatusCodes.BAD_REQUEST))
+                }
+                const nextReserved = Math.max(0, reserved - Math.min(quantity, reserved));
+                const nextAvailable = Math.max(0, available - Math.max(0, quantity - reserved));
+                const updatedStock = {
+                    ...stock,
+                    quantityReserved: nextReserved,
+                    quantityAvailable: nextAvailable,
+                } as any;
+                await new StockPersistor().update(stock.id!, updatedStock, transaction);
+                res(updatedStock);
+            } catch (err) {
                 rej(err)
             }
         })

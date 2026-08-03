@@ -17,10 +17,6 @@ ProfileModel.init({
     name: {
         type: sequelize_1.DataTypes.STRING,
     },
-    userId: {
-        allowNull: false,
-        type: sequelize_1.DataTypes.UUID
-    },
     contact: {
         type: sequelize_1.DataTypes.STRING,
     },

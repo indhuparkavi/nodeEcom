@@ -3,48 +3,62 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.AddressManagement = void 0;
+exports.VariantManagement = void 0;
 const http_status_codes_1 = require("http-status-codes");
 const entitys_1 = __importDefault(require("../../common/entitys"));
 const persistor_1 = require("../data/persistor");
 const connection_1 = require("../../../connection");
-class AddressManagement {
-    async addressByUserId(id) {
+class VariantManagement {
+    async variantById(id) {
         return new Promise(async (res, rej) => {
             try {
-                const address = new persistor_1.AddressPersistor().getByUserId(id);
-                if (!address) {
-                    return rej(new entitys_1.default("Address not found", http_status_codes_1.StatusCodes.NOT_FOUND));
+                const resp = await new persistor_1.VariantPersistor().getById(id);
+                if (!resp) {
+                    return rej(new entitys_1.default("Invaild ID", http_status_codes_1.StatusCodes.NOT_FOUND));
                 }
-                res(address);
+                res(resp);
             }
             catch (err) {
                 rej(err);
             }
         });
     }
-    async createAddress(address) {
+    async variantByProductId(productId) {
         return new Promise(async (res, rej) => {
             try {
-                const err = this.validatorAddressBody(address);
+                const resp = await new persistor_1.VariantPersistor().getByProductId(productId);
+                if (!resp) {
+                    return rej(new entitys_1.default("Invaild ID", http_status_codes_1.StatusCodes.NOT_FOUND));
+                }
+                res(resp);
+            }
+            catch (err) {
+                rej(err);
+            }
+        });
+    }
+    async createVariant(body, transaction) {
+        return new Promise(async (res, rej) => {
+            try {
+                const err = this.validatorBody(body);
                 if (err?.length) {
                     return rej(new entitys_1.default(`Bad Request, missing attributes are ${err.join(',')}`, http_status_codes_1.StatusCodes.BAD_REQUEST));
                 }
-                const addressInfo = await new persistor_1.AddressPersistor().create(address);
-                res(addressInfo);
+                const resp = await new persistor_1.VariantPersistor().create(body, transaction);
+                res(resp);
             }
             catch (err) {
                 rej(err);
             }
         });
     }
-    async updateAddress(id, address, userId) {
+    async updateVariant(id, body) {
         return new Promise(async (res, rej) => {
             const transaction = await connection_1.sequelize.transaction();
             try {
-                const addressInfo = await new persistor_1.AddressPersistor().update(id, address, transaction);
+                const resp = await new persistor_1.VariantPersistor().update(id, body, transaction);
                 await transaction.commit();
-                res(addressInfo);
+                res(resp);
             }
             catch (err) {
                 await transaction.rollback();
@@ -52,38 +66,16 @@ class AddressManagement {
             }
         });
     }
-    async deleteAddress(id) {
-        return new Promise(async (res, rej) => {
-            try {
-                const addressInfo = new persistor_1.AddressPersistor().delete(id);
-                res(addressInfo);
-            }
-            catch (err) {
-                rej(err);
-            }
-        });
-    }
-    async deleteAddressByUser(userId, transaction) {
-        return new Promise(async (res, rej) => {
-            try {
-                const addressInfo = new persistor_1.AddressPersistor().delete(userId);
-                res(addressInfo);
-            }
-            catch (err) {
-                rej(err);
-            }
-        });
-    }
-    validatorAddressBody(address) {
+    validatorBody(body) {
         const missingAttributes = [];
-        if (address.price === undefined || address.price === null) {
+        if (body.price === undefined || body.price === null) {
             missingAttributes.push("price");
         }
-        if (!address.productId) {
+        if (!body.productId) {
             missingAttributes.push("productId");
         }
         return missingAttributes;
     }
 }
-exports.AddressManagement = AddressManagement;
+exports.VariantManagement = VariantManagement;
 //# sourceMappingURL=index.js.map

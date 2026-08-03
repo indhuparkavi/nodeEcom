@@ -4,18 +4,22 @@ import { Color } from "../../color/entity";
 import { Size } from "../../size/entity";
 import { Product } from "../../product/entity";
 import { Stock } from "../../stock/entity";
+import { SizeModel } from "../../size/data";
+import { ColorModel } from "../../color/data";
+import { StockModel } from "../../stock/data";
+import ProductModel from "../../product/data";
 
 export class VariantModel extends Model<InferAttributes<VariantModel>, InferCreationAttributes<VariantModel>> {
     declare id: CreationOptional<string>;
     declare price: number;
     declare colorId?: string;
     declare sizeId?: string;
+    declare productId: string;
+    declare stockId: string;
     declare color: NonAttribute<Color>;
     declare size: NonAttribute<Size>;
     declare product: NonAttribute<Product>;
-    declare productId: string;
     declare image: string;
-    declare stockId: string;
     declare stock: NonAttribute<Stock>;
     declare type: CreationOptional<string>;
     declare createdAt: CreationOptional<Date>;
@@ -63,4 +67,16 @@ VariantModel.init({
 }, {
     tableName: 'variants',
     sequelize
-})
+});
+
+VariantModel.belongsTo(SizeModel, { foreignKey: 'sizeId' });
+SizeModel.hasMany(VariantModel, { foreignKey: 'sizeId' });
+
+VariantModel.belongsTo(ColorModel, { foreignKey: 'colorId' });
+ColorModel.hasMany(VariantModel, { foreignKey: 'colorId' });
+
+VariantModel.belongsTo(StockModel, { foreignKey: 'stockId' });
+StockModel.hasMany(VariantModel, { foreignKey: 'stockId' });
+
+VariantModel.belongsTo(ProductModel, { foreignKey: 'productId' });
+ProductModel.hasMany(VariantModel, { foreignKey: 'productId' });

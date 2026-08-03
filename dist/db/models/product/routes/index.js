@@ -48,14 +48,15 @@ exports.productRoute.put('/:id', verifyToken_1.verifyToken, async (req, res) => 
         (0, errorHandler_1.errorHandler)(err, res);
     }
 });
-exports.productRoute.delete('/:id', verifyToken_1.verifyToken, async (req, res) => {
-    try {
-        const id = req.params.id;
-        const manage = new business_1.ProductManagement();
-        res.send(new entitys_1.SuccessResponse(await manage.deleteProduct(id), 'Deleted successfully', http_status_codes_1.StatusCodes.ACCEPTED));
-    }
-    catch (err) {
-        (0, errorHandler_1.errorHandler)(err, res);
-    }
-});
+// productRoute.delete('/:id', verifyToken,
+//     async (req, res) => {
+//         try {
+//             const id = req.params.id as string
+//             const manage = new ProductManagement();
+//             res.send(new SuccessResponse(await manage.deleteProduct(id), 'Deleted successfully', StatusCodes.ACCEPTED))
+//         } catch (err) {
+//             errorHandler(err, res)
+//         }
+//     }
+// )
 //# sourceMappingURL=index.js.map

@@ -2,18 +2,15 @@ import { StatusCodes } from "http-status-codes";
 import ApiError from "../../common/entitys";
 import { ShopPersistor } from "../data/persistor";
 import { Shop } from "../entity";
-import { Transaction } from "sequelize";
 import { sequelize } from "../../../connection";
 import { LocationManagement } from "../../location/business";
-import { Location } from "../../location/entity";
-
 
 export class ShopManagement {
 
     async shopById(id: string): Promise<Shop> {
         return new Promise(async (res, rej) => {
             try {
-                const shop = new ShopPersistor().getById(id);
+                const shop = await new ShopPersistor().getById(id);
                 if (!shop) {
                     return rej(new ApiError("Shop not found", StatusCodes.NOT_FOUND))
                 }
@@ -34,17 +31,25 @@ export class ShopManagement {
                     return rej(new ApiError(`Bad Request, missing attributes are ${err.join(',')}`, StatusCodes.BAD_REQUEST))
                 }
 
-
-                try {
-                    // const locationManagement = new LocationManagement();
-                    // const createdLocation = await locationManagement.createLocationWithTransaction(location, transaction);
-                    // shop.locationId = createdLocation.id!;
-                } catch (err: any) {
-                    await transaction.rollback();
-                    return rej(err);
+                let locationId: string | undefined = shop.locationId;
+                if ((shop as any).location) {
+                    const locationManagement = new LocationManagement();
+                    const createdLocation = await locationManagement.create((shop as any).location, transaction);
+                    locationId = createdLocation.id;
                 }
 
-                const shopInfo = await new ShopPersistor().create(shop, transaction)
+                if (!locationId) {
+                    await transaction.rollback();
+                    return rej(new ApiError('locationId is required', StatusCodes.BAD_REQUEST));
+                }
+
+                const shopPayload = {
+                    ...shop,
+                    locationId,
+                } as any;
+                delete shopPayload.location;
+
+                const shopInfo = await new ShopPersistor().create(shopPayload, transaction)
                 await transaction.commit();
                 res(shopInfo);
             } catch (err) {
@@ -73,7 +78,7 @@ export class ShopManagement {
         if (!shop.name) {
             missingAttributes.push("name")
         }
-        if (!shop.locationId) {
+        if (!shop.locationId && !(shop as any).location) {
             missingAttributes.push("locationId")
         }
         if (!shop.contactNo) {

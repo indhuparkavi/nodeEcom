@@ -6,18 +6,18 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.UserPersistor = void 0;
 const user_1 = __importDefault(require("../user"));
 const role_1 = __importDefault(require("../../../role/data/role"));
+const data_1 = __importDefault(require("../../../profile/data"));
 class UserPersistor {
-    async get() {
-        return new Promise(async (res, rej) => {
-            try {
-                const users = await user_1.default.findAll();
-                res(users);
-            }
-            catch (err) {
-                rej(err);
-            }
-        });
-    }
+    // async get(): Promise<User[]> {
+    //     return new Promise(async (res, rej) => {
+    //         try {
+    //             const users = await UserModel.findAll();
+    //             res(users);
+    //         } catch (err) {
+    //             rej(err)
+    //         }
+    //     })
+    // }
     async getById(id) {
         return new Promise(async (res, rej) => {
             try {
@@ -27,8 +27,12 @@ class UserPersistor {
                         {
                             model: role_1.default,
                             as: 'role',
-                            attributes: ['id', 'name'] // pick only what you need
-                        }
+                            attributes: ['id', 'name']
+                        },
+                        {
+                            model: data_1.default,
+                            as: 'profile',
+                        },
                     ]
                 });
                 if (user) {
@@ -61,7 +65,6 @@ class UserPersistor {
                     res(user);
             }
             catch (err) {
-                console.log("persist:p", err);
                 rej(err);
             }
         });

@@ -2,15 +2,13 @@ import { Transaction } from "sequelize";
 import ProductModel from "..";
 import SubCategoryModel from "../../../subCategory/data/subCategory";
 import { Product } from "../../entity";
-import { StockManagement } from "../../../stock/business";
-
 
 export class ProductPersistor {
     async get(): Promise<Product[]> {
         return new Promise(async (res, rej) => {
             try {
                 const response = await ProductModel.findAll();
-                res(response);
+                res(response as any);
             } catch (err) {
                 rej(err)
             }
@@ -27,7 +25,7 @@ export class ProductPersistor {
                     ]
                 });
                 if (response)
-                    res(response);
+                    res(response as any);
                 else res(null)
             } catch (err) {
                 rej(err)
@@ -45,7 +43,7 @@ export class ProductPersistor {
                     ]
                 });
                 if (response)
-                    res(response);
+                    res(response as any);
                 else res(null)
             } catch (err) {
                 rej(err)
@@ -60,7 +58,7 @@ export class ProductPersistor {
                     where: { subCategoryId: subCategoryId }
                 });
                 if (response)
-                    res(response);
+                    res(response as any);
             } catch (err) {
                 rej(err)
             }
@@ -71,7 +69,7 @@ export class ProductPersistor {
         return new Promise(async (res, rej) => {
             try {
                 if (!payload.subCategory?.id) {
-                    rej("User Id should not be null")
+                    rej("SubCategory Id should not be null")
                     return;
                 }
                 const response = await ProductModel.create({
@@ -80,7 +78,7 @@ export class ProductPersistor {
                     subCategoryId: payload.subCategory.id
                 }, transaction ? { transaction } : {});
                 if (response)
-                    res(response);
+                    res(response as any);
             } catch (err) {
                 rej(err)
             }
@@ -100,17 +98,4 @@ export class ProductPersistor {
             }
         })
     }
-
-    // async delete(id: string): Promise<number> {
-    //     return new Promise(async (res, rej) => {
-    //         try {
-    //             const response = await ProductModel.destroy({
-    //                 where: { id: id }
-    //             });
-    //             res(response);
-    //         } catch (err) {
-    //             rej(err)
-    //         }
-    //     })
-    // }
 }

@@ -14,8 +14,8 @@ AddressModel.init({
         primaryKey: true
     },
     addressType: {
-        type: sequelize_1.DataTypes.STRING,
-        allowNull: false,
+        type: sequelize_1.DataTypes.ENUM("HOME", "WORK", "OTHER"),
+        defaultValue: "OTHER"
     },
     street: {
         type: sequelize_1.DataTypes.STRING,
@@ -37,19 +37,19 @@ AddressModel.init({
         type: sequelize_1.DataTypes.STRING,
         allowNull: false,
     },
-    default: {
-        type: sequelize_1.DataTypes.BOOLEAN,
-    },
+    // default: {
+    //     type: DataTypes.BOOLEAN,
+    // },
     createdAt: sequelize_1.DataTypes.DATE,
     updatedAt: {
         type: sequelize_1.DataTypes.DATE,
         allowNull: false,
         defaultValue: new Date()
     },
-    userId: {
-        type: sequelize_1.DataTypes.UUID,
-        allowNull: false
-    }
+    // userId: {
+    //     type: DataTypes.UUID,
+    //     allowNull: false
+    // }
 }, {
     tableName: 'addresses',
     sequelize: connection_1.sequelize

@@ -9,22 +9,22 @@ const errorHandler_1 = require("../../common/errorHandler");
 const verifyToken_1 = require("../../../middleware/verifyToken");
 const business_2 = require("../../auth/business");
 const verifyUserPermission_1 = require("../../../middleware/verifyUserPermission");
-const onlyAdmin_1 = require("../../../middleware/onlyAdmin");
 exports.userRoute = (0, express_1.Router)();
-exports.userRoute.get('/', verifyToken_1.verifyToken, onlyAdmin_1.onlyAdmin, async (req, res) => {
-    try {
-        const manage = new business_1.UserManagement();
-        res.send(new entitys_1.SuccessResponse(await manage.users(req.user), 'Retrived successfully', http_status_codes_1.StatusCodes.OK));
-    }
-    catch (err) {
-        (0, errorHandler_1.errorHandler)(err, req);
-    }
-});
+// userRoute.get('/', verifyToken, onlyAdmin,
+//     async (req: AuthRequest, res) => {
+//         try {
+//             const manage = new UserManagement();
+//             res.send(new SuccessResponse(await manage.users(req.user), 'Retrived successfully', StatusCodes.OK));
+//         } catch (err) {
+//             errorHandler(err, req)
+//         }
+//     }
+// )
 exports.userRoute.get('/:id', verifyToken_1.verifyToken, verifyUserPermission_1.userAccess, async (req, res) => {
     try {
         const id = req.params.id;
         const manage = new business_1.UserManagement();
-        res.send(new entitys_1.SuccessResponse(await manage.user(id, req.user), 'Retrived successfully', http_status_codes_1.StatusCodes.OK));
+        res.send(new entitys_1.SuccessResponse(await manage.user(id), 'Retrived successfully', http_status_codes_1.StatusCodes.OK));
     }
     catch (err) {
         (0, errorHandler_1.errorHandler)(err, req);

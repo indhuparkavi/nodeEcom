@@ -1,13 +1,15 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.AddressPersistor = void 0;
+exports.VariantPersistor = void 0;
 const __1 = require("..");
-class AddressPersistor {
+const data_1 = require("../../../size/data");
+const data_2 = require("../../../color/data");
+class VariantPersistor {
     async get() {
         return new Promise(async (res, rej) => {
             try {
-                const addresses = await __1.AddressModel.findAll();
-                res(addresses);
+                const resp = await __1.VariantModel.findAll();
+                res(resp);
             }
             catch (err) {
                 rej(err);
@@ -17,67 +19,64 @@ class AddressPersistor {
     async getById(id) {
         return new Promise(async (res, rej) => {
             try {
-                const address = await __1.AddressModel.findOne({
+                const resp = await __1.VariantModel.findOne({
                     where: { id: id }
                 });
-                if (address)
-                    res(address);
+                if (resp)
+                    res(resp);
             }
             catch (err) {
                 rej(err);
             }
         });
     }
-    async getByUserId(userId) {
+    async getByProductId(productId) {
         return new Promise(async (res, rej) => {
             try {
-                const address = await __1.AddressModel.findAll({
-                    where: { productId: userId }
+                const resp = await __1.VariantModel.findOne({
+                    where: { productId },
+                    include: [
+                        {
+                            model: data_1.SizeModel,
+                            as: 'size'
+                        },
+                        {
+                            model: data_2.ColorModel,
+                            as: 'color'
+                        }
+                    ]
                 });
-                res(address);
+                if (resp)
+                    res(resp);
             }
             catch (err) {
                 rej(err);
             }
         });
     }
-    async getByDefaultAddress(userId) {
+    async create(body, transaction) {
         return new Promise(async (res, rej) => {
             try {
-                const address = await __1.AddressModel.findOne({
-                    where: { productId: userId }
-                });
-                if (address)
-                    res(address);
-            }
-            catch (err) {
-                rej(err);
-            }
-        });
-    }
-    async create(addressInfo) {
-        return new Promise(async (res, rej) => {
-            try {
-                const address = await __1.AddressModel.create({
-                    ...addressInfo,
+                const resp = await __1.VariantModel.create({
+                    ...body,
                     createdAt: new Date()
-                });
-                if (address)
-                    res(address);
+                }, transaction ? { transaction } : {});
+                if (resp)
+                    res(resp);
             }
             catch (err) {
                 rej(err);
             }
         });
     }
-    async update(id, address, transaction) {
+    async update(id, body, transaction) {
         return new Promise(async (res, rej) => {
             try {
-                const addressInfo = await __1.AddressModel.update(address, {
+                const resp = await __1.VariantModel.update(body, {
                     where: { id: id },
                     transaction: transaction
                 });
-                if (addressInfo[0] > 0)
+                if (resp[0] > 0)
                     res(id);
             }
             catch (err) {
@@ -88,7 +87,7 @@ class AddressPersistor {
     async updateDefault(id, isDefault, transaction) {
         return new Promise(async (res, rej) => {
             try {
-                const addressInfo = await __1.AddressModel.update({ price: isDefault ? 1 : 0 }, {
+                const addressInfo = await __1.VariantModel.update({ price: isDefault ? 1 : 0 }, {
                     where: { id: id },
                     transaction: transaction
                 });
@@ -103,7 +102,7 @@ class AddressPersistor {
     async delete(id, transaction) {
         return new Promise(async (res, rej) => {
             try {
-                const address = await __1.AddressModel.destroy({
+                const address = await __1.VariantModel.destroy({
                     where: { id: id },
                     transaction: transaction
                 });
@@ -115,5 +114,5 @@ class AddressPersistor {
         });
     }
 }
-exports.AddressPersistor = AddressPersistor;
+exports.VariantPersistor = VariantPersistor;
 //# sourceMappingURL=index.js.map

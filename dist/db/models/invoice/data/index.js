@@ -7,6 +7,8 @@ const sequelize_1 = require("sequelize");
 const connection_1 = require("../../../connection");
 const user_1 = __importDefault(require("../../user/data/user"));
 class InvoiceModel extends sequelize_1.Model {
+    ;
+    ;
 }
 InvoiceModel.init({
     id: {
@@ -19,11 +21,27 @@ InvoiceModel.init({
         type: sequelize_1.DataTypes.STRING,
         allowNull: false
     },
-    orderId: {
+    productId: {
         type: sequelize_1.DataTypes.UUID,
         allowNull: false
     },
-    userId: {
+    ledgerId: {
+        type: sequelize_1.DataTypes.UUID,
+    },
+    expireDate: {
+        type: sequelize_1.DataTypes.DATE,
+    },
+    quantity: {
+        type: sequelize_1.DataTypes.NUMBER,
+        allowNull: false
+    },
+    locationId: {
+        type: sequelize_1.DataTypes.UUID,
+    },
+    orderId: {
+        type: sequelize_1.DataTypes.UUID,
+    },
+    createdBy: {
         type: sequelize_1.DataTypes.UUID,
         allowNull: false
     },
@@ -38,6 +56,6 @@ InvoiceModel.init({
     sequelize: connection_1.sequelize
 });
 exports.default = InvoiceModel;
-user_1.default.hasMany(InvoiceModel, { foreignKey: 'userId' });
-InvoiceModel.belongsTo(user_1.default, { foreignKey: 'userId' });
+user_1.default.hasMany(InvoiceModel, { foreignKey: 'createdBy' });
+InvoiceModel.belongsTo(user_1.default, { foreignKey: 'createdBy' });
 //# sourceMappingURL=index.js.map

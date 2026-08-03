@@ -59,7 +59,7 @@ export class UnitPersistor {
     async update(id: string, body: Unit, transaction?: Transaction): Promise<string> {
         return new Promise(async (res, rej) => {
             try {
-                const resp = await UnitModel.update(body, {
+                const resp = await UnitModel.update(body as any, {
                     where: { id: id },
                     transaction: transaction
                 });

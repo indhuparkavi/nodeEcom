@@ -9,16 +9,17 @@ const errorHandler_1 = require("../../common/errorHandler");
 const verifyUserPermission_1 = require("../../../middleware/verifyUserPermission");
 const verifyToken_1 = require("../../../middleware/verifyToken");
 exports.profileRoute = (0, express_1.Router)();
-exports.profileRoute.get('/user', verifyToken_1.verifyToken, verifyUserPermission_1.userAccess, async (req, res) => {
-    try {
-        const id = req.user.id;
-        const manage = new business_1.ProfileManagement();
-        res.send(new entitys_1.SuccessResponse(await manage.profileByUserId(id), 'Retrived successfully', http_status_codes_1.StatusCodes.OK));
-    }
-    catch (err) {
-        (0, errorHandler_1.errorHandler)(err, res);
-    }
-});
+// profileRoute.get('/user', verifyToken, userAccess,
+//     async (req: AuthRequest, res) => {
+//         try {
+//             const id = req.user.id as string
+//             const manage = new ProfileManagement();
+//             res.send(new SuccessResponse(await manage.profileByUserId(id), 'Retrived successfully', StatusCodes.OK))
+//         } catch (err) {
+//             errorHandler(err, res)
+//         }
+//     }
+// )
 exports.profileRoute.post('/', verifyToken_1.verifyToken, verifyUserPermission_1.userAccess, async (req, res) => {
     try {
         const body = req.body;

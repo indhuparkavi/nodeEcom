@@ -3,48 +3,54 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.AddressManagement = void 0;
+exports.ShopManagement = void 0;
 const http_status_codes_1 = require("http-status-codes");
 const entitys_1 = __importDefault(require("../../common/entitys"));
 const persistor_1 = require("../data/persistor");
 const connection_1 = require("../../../connection");
-class AddressManagement {
-    async addressByUserId(id) {
+const business_1 = require("../../location/business");
+class ShopManagement {
+    async shopById(id) {
         return new Promise(async (res, rej) => {
             try {
-                const address = new persistor_1.AddressPersistor().getByUserId(id);
-                if (!address) {
-                    return rej(new entitys_1.default("Address not found", http_status_codes_1.StatusCodes.NOT_FOUND));
+                const shop = await new persistor_1.ShopPersistor().getById(id);
+                if (!shop) {
+                    return rej(new entitys_1.default("Shop not found", http_status_codes_1.StatusCodes.NOT_FOUND));
                 }
-                res(address);
+                res(shop);
             }
             catch (err) {
                 rej(err);
             }
         });
     }
-    async createAddress(address) {
-        return new Promise(async (res, rej) => {
-            try {
-                const err = this.validatorAddressBody(address);
-                if (err?.length) {
-                    return rej(new entitys_1.default(`Bad Request, missing attributes are ${err.join(',')}`, http_status_codes_1.StatusCodes.BAD_REQUEST));
-                }
-                const addressInfo = await new persistor_1.AddressPersistor().create(address);
-                res(addressInfo);
-            }
-            catch (err) {
-                rej(err);
-            }
-        });
-    }
-    async updateAddress(id, address, userId) {
+    async createShop(shop) {
         return new Promise(async (res, rej) => {
             const transaction = await connection_1.sequelize.transaction();
             try {
-                const addressInfo = await new persistor_1.AddressPersistor().update(id, address, transaction);
+                const err = this.validatorShopBody(shop);
+                if (err?.length) {
+                    await transaction.rollback();
+                    return rej(new entitys_1.default(`Bad Request, missing attributes are ${err.join(',')}`, http_status_codes_1.StatusCodes.BAD_REQUEST));
+                }
+                let locationId = shop.locationId;
+                if (shop.location) {
+                    const locationManagement = new business_1.LocationManagement();
+                    const createdLocation = await locationManagement.create(shop.location, transaction);
+                    locationId = createdLocation.id;
+                }
+                if (!locationId) {
+                    await transaction.rollback();
+                    return rej(new entitys_1.default('locationId is required', http_status_codes_1.StatusCodes.BAD_REQUEST));
+                }
+                const shopPayload = {
+                    ...shop,
+                    locationId,
+                };
+                delete shopPayload.location;
+                const shopInfo = await new persistor_1.ShopPersistor().create(shopPayload, transaction);
                 await transaction.commit();
-                res(addressInfo);
+                res(shopInfo);
             }
             catch (err) {
                 await transaction.rollback();
@@ -52,44 +58,36 @@ class AddressManagement {
             }
         });
     }
-    async deleteAddress(id) {
+    async updateShop(id, shop, userId) {
         return new Promise(async (res, rej) => {
+            const transaction = await connection_1.sequelize.transaction();
             try {
-                const addressInfo = new persistor_1.AddressPersistor().delete(id);
-                res(addressInfo);
+                const shopInfo = await new persistor_1.ShopPersistor().update(id, shop, transaction);
+                await transaction.commit();
+                res(shopInfo);
             }
             catch (err) {
+                await transaction.rollback();
                 rej(err);
             }
         });
     }
-    async deleteAddressByUser(userId, transaction) {
-        return new Promise(async (res, rej) => {
-            try {
-                const addressInfo = new persistor_1.AddressPersistor().delete(userId);
-                res(addressInfo);
-            }
-            catch (err) {
-                rej(err);
-            }
-        });
-    }
-    validatorAddressBody(address) {
+    validatorShopBody(shop) {
         const missingAttributes = [];
-        if (!address.name) {
+        if (!shop.name) {
             missingAttributes.push("name");
         }
-        if (!address.address) {
-            missingAttributes.push("address");
+        if (!shop.locationId && !shop.location) {
+            missingAttributes.push("locationId");
         }
-        if (!address.contactNo) {
+        if (!shop.contactNo) {
             missingAttributes.push("contactNo");
         }
-        if (!address.status) {
+        if (!shop.status) {
             missingAttributes.push("status");
         }
         return missingAttributes;
     }
 }
-exports.AddressManagement = AddressManagement;
+exports.ShopManagement = ShopManagement;
 //# sourceMappingURL=index.js.map

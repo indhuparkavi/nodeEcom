@@ -1,9 +1,8 @@
+import { Transaction } from "sequelize";
 import InvoiceModel from "..";
 import OrderModel from "../../../order/data";
-import SubCategoryModel from "../../../subCategory/data/subCategory";
 import UserModel from "../../../user/data/user";
 import { Invoice } from "../../entity";
-
 
 export class InvoicePersistor {
 
@@ -18,7 +17,7 @@ export class InvoicePersistor {
                     ]
                 });
                 if (response)
-                    res(response);
+                    res(response as any);
             } catch (err) {
                 rej(err)
             }
@@ -32,23 +31,22 @@ export class InvoicePersistor {
                     where: { orderId: orderId }
                 });
                 if (response)
-                    res(response);
+                    res(response as any);
             } catch (err) {
                 rej(err)
             }
         })
     }
 
-
-    async create(payload: Invoice): Promise<Invoice> {
+    async create(payload: Invoice, transaction?: Transaction): Promise<Invoice> {
         return new Promise(async (res, rej) => {
             try {
                 const response = await InvoiceModel.create({
                     ...payload,
                     createdAt: new Date(),
-                });
+                } as any, transaction ? { transaction } : {});
                 if (response)
-                    res(response);
+                    res(response as any);
             } catch (err) {
                 rej(err)
             }

@@ -36,19 +36,23 @@ class OrderPersistor {
             }
         });
     }
-    async create(payload) {
+    async create(payload, transaction) {
         return new Promise(async (res, rej) => {
             try {
-                if (!payload.user?.id) {
-                    rej("User Id should not be null");
+                const orderedBy = payload.orderedBy || payload.createdBy || payload.user?.id;
+                if (!orderedBy) {
+                    rej("OrderedBy user should not be null");
                     return;
                 }
                 const response = await __1.default.create({
                     ...payload,
-                    code: `${(Math.floor(100000 + Math.random() * 900000))}a`,
+                    orderNo: payload.orderNo || `ORD-${Date.now()}`,
                     orderedDate: new Date(),
-                    userId: payload.user.id
-                });
+                    orderedBy,
+                    createdBy: orderedBy,
+                    status: payload.status || 'Draft',
+                    orderType: payload.orderType || 'Sales',
+                }, transaction ? { transaction } : {});
                 if (response)
                     res(response);
             }
@@ -57,11 +61,12 @@ class OrderPersistor {
             }
         });
     }
-    async update(id, payload) {
+    async update(id, payload, transaction) {
         return new Promise(async (res, rej) => {
             try {
                 const response = await __1.default.update(payload, {
-                    where: { id: id }
+                    where: { id: id },
+                    transaction: transaction
                 });
                 if (response[0] > 0)
                     res(id);

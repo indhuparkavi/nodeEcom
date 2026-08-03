@@ -1,7 +1,7 @@
+import { Transaction } from "sequelize";
 import DeliveryModel from "..";
 import OrderModel from "../../../order/data";
 import { Delivery } from "../../entity";
-
 
 export class DeliveryPersistor {
 
@@ -15,7 +15,7 @@ export class DeliveryPersistor {
                     ]
                 });
                 if (response)
-                    res(response);
+                    res(response as any);
             } catch (err) {
                 rej(err)
             }
@@ -29,14 +29,14 @@ export class DeliveryPersistor {
                     where: { orderId: orderId }
                 });
                 if (response)
-                    res(response);
+                    res(response as any);
             } catch (err) {
                 rej(err)
             }
         })
     }
 
-    async create(payload: Delivery): Promise<Delivery> {
+    async create(payload: Delivery, transaction?: Transaction): Promise<Delivery> {
         return new Promise(async (res, rej) => {
             try {
                 if (!payload.order?.id) {
@@ -47,20 +47,21 @@ export class DeliveryPersistor {
                     ...payload,
                     createdAt: new Date(),
                     orderId: payload.order.id
-                });
+                } as any, transaction ? { transaction } : {});
                 if (response)
-                    res(response);
+                    res(response as any);
             } catch (err) {
                 rej(err)
             }
         })
     }
 
-    async update(id: string, payload: Delivery): Promise<string> {
+    async update(id: string, payload: Delivery, transaction?: Transaction): Promise<string> {
         return new Promise(async (res, rej) => {
             try {
-                const response = await DeliveryModel.update(payload, {
-                    where: { id: id }
+                const response = await DeliveryModel.update(payload as any, {
+                    where: { id: id },
+                    transaction: transaction
                 });
                 if (response[0] > 0)
                     res(id);

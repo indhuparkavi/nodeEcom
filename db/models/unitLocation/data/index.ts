@@ -1,5 +1,6 @@
 import { CreationOptional, DataTypes, InferAttributes, InferCreationAttributes, Model, NonAttribute, UUIDV4 } from "sequelize";
 import { sequelize } from '../../../connection';
+import { UnitModel } from "../../unit/data";
 
 export class UnitLocationModel extends Model<InferAttributes<UnitLocationModel>, InferCreationAttributes<UnitLocationModel>> {
     declare id: CreationOptional<string>;
@@ -39,3 +40,6 @@ UnitLocationModel.init({
     tableName: 'unitLocationModel',
     sequelize
 })
+
+UnitModel.hasMany(UnitLocationModel, { foreignKey: "unitId" });
+UnitLocationModel.belongsTo(UnitModel, { foreignKey: "unitId" });

@@ -27,18 +27,17 @@ class AuthManagement {
                 const role = await new services_1.RoleManangement().roleByName(roleName, transaction);
                 if (role.id && payload.password) {
                     const hasedPassword = await bcrypt_1.default.hash(payload.password, saltRound);
-                    const userInfo = await new business_1.UserManagement().create({ role }, transaction);
+                    const profileInfo = await new business_2.ProfileManagement().createProfile({
+                        contact: payload.contact,
+                        email: payload.email,
+                    }, transaction);
+                    const userInfo = await new business_1.UserManagement().create({ role, profile: profileInfo }, transaction);
                     if (userInfo?.id) {
                         await new persistor_1.AuthPersistor().create({
                             userId: userInfo.id,
                             contact: payload.contact,
                             email: payload.email,
                             password: hasedPassword,
-                        }, transaction);
-                        await new business_2.ProfileManagement().createProfile({
-                            contact: payload.contact,
-                            email: payload.email,
-                            user: { id: userInfo.id, role: role }
                         }, transaction);
                         await transaction.commit();
                         res("Created successfully");

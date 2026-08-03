@@ -3,48 +3,76 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.AddressManagement = void 0;
+exports.StockManagement = void 0;
 const http_status_codes_1 = require("http-status-codes");
 const entitys_1 = __importDefault(require("../../common/entitys"));
 const persistor_1 = require("../data/persistor");
 const connection_1 = require("../../../connection");
-class AddressManagement {
-    async addressByUserId(id) {
+class StockManagement {
+    async stockById(id) {
         return new Promise(async (res, rej) => {
             try {
-                const address = new persistor_1.AddressPersistor().getByUserId(id);
-                if (!address) {
-                    return rej(new entitys_1.default("Address not found", http_status_codes_1.StatusCodes.NOT_FOUND));
+                const stock = await new persistor_1.StockPersistor().getById(id);
+                if (!stock) {
+                    return rej(new entitys_1.default("Stock not found", http_status_codes_1.StatusCodes.NOT_FOUND));
                 }
-                res(address);
+                res(stock);
             }
             catch (err) {
                 rej(err);
             }
         });
     }
-    async createAddress(address) {
+    async stockByLocationId(locationId) {
         return new Promise(async (res, rej) => {
             try {
-                const err = this.validatorAddressBody(address);
+                const stock = await new persistor_1.StockPersistor().getByLocationId(locationId);
+                if (!stock) {
+                    return rej(new entitys_1.default("Stock not found", http_status_codes_1.StatusCodes.NOT_FOUND));
+                }
+                res(stock);
+            }
+            catch (err) {
+                rej(err);
+            }
+        });
+    }
+    async stockByProductId(productId) {
+        return new Promise(async (res, rej) => {
+            try {
+                const stock = await new persistor_1.StockPersistor().getByProductId(productId);
+                if (!stock) {
+                    return rej(new entitys_1.default("Stock not found", http_status_codes_1.StatusCodes.NOT_FOUND));
+                }
+                res(stock);
+            }
+            catch (err) {
+                rej(err);
+            }
+        });
+    }
+    async createStock(stock, transaction) {
+        return new Promise(async (res, rej) => {
+            try {
+                const err = this.validatorStockBody(stock);
                 if (err?.length) {
                     return rej(new entitys_1.default(`Bad Request, missing attributes are ${err.join(',')}`, http_status_codes_1.StatusCodes.BAD_REQUEST));
                 }
-                const addressInfo = await new persistor_1.AddressPersistor().create(address);
-                res(addressInfo);
+                const stockInfo = await new persistor_1.StockPersistor().create(stock, transaction);
+                res(stockInfo);
             }
             catch (err) {
                 rej(err);
             }
         });
     }
-    async updateAddress(id, address, userId) {
+    async updateStock(id, stock) {
         return new Promise(async (res, rej) => {
             const transaction = await connection_1.sequelize.transaction();
             try {
-                const addressInfo = await new persistor_1.AddressPersistor().update(id, address, transaction);
+                const stockInfo = await new persistor_1.StockPersistor().update(id, stock, transaction);
                 await transaction.commit();
-                res(addressInfo);
+                res(stockInfo);
             }
             catch (err) {
                 await transaction.rollback();
@@ -52,47 +80,100 @@ class AddressManagement {
             }
         });
     }
-    async deleteAddress(id) {
+    async reserveStock(productId, locationId, quantity, transaction) {
         return new Promise(async (res, rej) => {
             try {
-                const addressInfo = new persistor_1.AddressPersistor().delete(id);
-                res(addressInfo);
+                const stock = await new persistor_1.StockPersistor().getByProductAndLocation(productId, locationId);
+                if (!stock) {
+                    return rej(new entitys_1.default("Stock not found", http_status_codes_1.StatusCodes.NOT_FOUND));
+                }
+                const available = Number(stock.quantityAvailable || 0);
+                const reserved = Number(stock.quantityReserved || 0);
+                if (available < quantity) {
+                    return rej(new entitys_1.default("Insufficient stock availability", http_status_codes_1.StatusCodes.BAD_REQUEST));
+                }
+                const updatedStock = {
+                    ...stock,
+                    quantityAvailable: available - quantity,
+                    quantityReserved: reserved + quantity,
+                };
+                await new persistor_1.StockPersistor().update(stock.id, updatedStock, transaction);
+                res(updatedStock);
             }
             catch (err) {
                 rej(err);
             }
         });
     }
-    async deleteAddressByUser(userId, transaction) {
+    async releaseStock(productId, locationId, quantity, transaction) {
         return new Promise(async (res, rej) => {
             try {
-                const addressInfo = new persistor_1.AddressPersistor().delete(userId);
-                res(addressInfo);
+                const stock = await new persistor_1.StockPersistor().getByProductAndLocation(productId, locationId);
+                if (!stock) {
+                    return rej(new entitys_1.default("Stock not found", http_status_codes_1.StatusCodes.NOT_FOUND));
+                }
+                const available = Number(stock.quantityAvailable || 0);
+                const reserved = Number(stock.quantityReserved || 0);
+                const nextReserved = Math.max(0, reserved - quantity);
+                const updatedStock = {
+                    ...stock,
+                    quantityReserved: nextReserved,
+                    quantityAvailable: available + quantity,
+                };
+                await new persistor_1.StockPersistor().update(stock.id, updatedStock, transaction);
+                res(updatedStock);
             }
             catch (err) {
                 rej(err);
             }
         });
     }
-    validatorAddressBody(address) {
+    async deductStock(productId, locationId, quantity, transaction) {
+        return new Promise(async (res, rej) => {
+            try {
+                const stock = await new persistor_1.StockPersistor().getByProductAndLocation(productId, locationId);
+                if (!stock) {
+                    return rej(new entitys_1.default("Stock not found", http_status_codes_1.StatusCodes.NOT_FOUND));
+                }
+                const available = Number(stock.quantityAvailable || 0);
+                const reserved = Number(stock.quantityReserved || 0);
+                if (available + reserved < quantity) {
+                    return rej(new entitys_1.default("Insufficient stock", http_status_codes_1.StatusCodes.BAD_REQUEST));
+                }
+                const nextReserved = Math.max(0, reserved - Math.min(quantity, reserved));
+                const nextAvailable = Math.max(0, available - Math.max(0, quantity - reserved));
+                const updatedStock = {
+                    ...stock,
+                    quantityReserved: nextReserved,
+                    quantityAvailable: nextAvailable,
+                };
+                await new persistor_1.StockPersistor().update(stock.id, updatedStock, transaction);
+                res(updatedStock);
+            }
+            catch (err) {
+                rej(err);
+            }
+        });
+    }
+    validatorStockBody(stock) {
         const missingAttributes = [];
-        if (address.quantityTotal === undefined || address.quantityTotal === null) {
+        if (stock.quantityTotal === undefined || stock.quantityTotal === null) {
             missingAttributes.push("quantityTotal");
         }
-        if (address.quantityAvailable === undefined || address.quantityAvailable === null) {
+        if (stock.quantityAvailable === undefined || stock.quantityAvailable === null) {
             missingAttributes.push("quantityAvailable");
         }
-        if (!address.productId) {
+        if (!stock.productId) {
             missingAttributes.push("productId");
         }
-        if (!address.unitId) {
-            missingAttributes.push("unitId");
+        if (!stock.locationId) {
+            missingAttributes.push("locationId");
         }
-        if (!address.status) {
+        if (!stock.status) {
             missingAttributes.push("status");
         }
         return missingAttributes;
     }
 }
-exports.AddressManagement = AddressManagement;
+exports.StockManagement = StockManagement;
 //# sourceMappingURL=index.js.map

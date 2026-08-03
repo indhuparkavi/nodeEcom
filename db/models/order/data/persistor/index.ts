@@ -1,7 +1,7 @@
+import { Transaction } from "sequelize";
 import OrderModel from "..";
 import UserModel from "../../../user/data/user";
 import { Order } from "../../entity";
-
 
 export class OrderPersistor {
 
@@ -13,7 +13,7 @@ export class OrderPersistor {
                         { model: UserModel }
                     ]
                 });
-                res(response);
+                res(response as any);
             } catch (err) {
                 rej(err)
             }
@@ -26,39 +26,44 @@ export class OrderPersistor {
                     where: { id: id },
                 });
                 if (response)
-                    res(response);
+                    res(response as any);
             } catch (err) {
                 rej(err)
             }
         })
     }
 
-    async create(payload: Order): Promise<Order> {
+    async create(payload: Order, transaction?: Transaction): Promise<Order> {
         return new Promise(async (res, rej) => {
             try {
-                if (!payload.user?.id) {
-                    rej("User Id should not be null")
+                const orderedBy = (payload as any).orderedBy || (payload as any).createdBy || (payload as any).user?.id;
+                if (!orderedBy) {
+                    rej("OrderedBy user should not be null")
                     return;
                 }
                 const response = await OrderModel.create({
                     ...payload,
-                    code: `${(Math.floor(100000 + Math.random() * 900000))}a`,
+                    orderNo: (payload as any).orderNo || `ORD-${Date.now()}`,
                     orderedDate: new Date(),
-                    userId: payload.user.id
-                });
+                    orderedBy,
+                    createdBy: orderedBy,
+                    status: (payload as any).status || 'Draft',
+                    orderType: (payload as any).orderType || 'Sales',
+                } as any, transaction ? { transaction } : {});
                 if (response)
-                    res(response);
+                    res(response as any);
             } catch (err) {
                 rej(err)
             }
         })
     }
 
-    async update(id: string, payload: Order): Promise<string> {
+    async update(id: string, payload: Order, transaction?: Transaction): Promise<string> {
         return new Promise(async (res, rej) => {
             try {
-                const response = await OrderModel.update(payload, {
-                    where: { id: id }
+                const response = await OrderModel.update(payload as any, {
+                    where: { id: id },
+                    transaction: transaction
                 });
                 if (response[0] > 0)
                     res(id);

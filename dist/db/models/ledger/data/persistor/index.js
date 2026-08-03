@@ -1,13 +1,13 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.AddressPersistor = void 0;
+exports.LedgerPersistor = void 0;
 const __1 = require("..");
-class AddressPersistor {
+class LedgerPersistor {
     async get() {
         return new Promise(async (res, rej) => {
             try {
-                const addresses = await __1.AddressModel.findAll();
-                res(addresses);
+                const resp = await __1.LedgerModel.findAll();
+                res(resp);
             }
             catch (err) {
                 rej(err);
@@ -17,11 +17,11 @@ class AddressPersistor {
     async getById(id) {
         return new Promise(async (res, rej) => {
             try {
-                const address = await __1.AddressModel.findOne({
+                const ledger = await __1.LedgerModel.findOne({
                     where: { id: id }
                 });
-                if (address)
-                    res(address);
+                if (ledger)
+                    res(ledger);
             }
             catch (err) {
                 rej(err);
@@ -31,83 +31,40 @@ class AddressPersistor {
     async getByUserId(userId) {
         return new Promise(async (res, rej) => {
             try {
-                const address = await __1.AddressModel.findAll({
+                const ledger = await __1.LedgerModel.findAll({
                     where: { createdBy: userId }
                 });
-                res(address);
+                res(ledger);
             }
             catch (err) {
                 rej(err);
             }
         });
     }
-    async getByDefaultAddress(userId) {
+    async create(ledgerInfo, transaction) {
         return new Promise(async (res, rej) => {
             try {
-                const address = await __1.AddressModel.findOne({
-                    where: { createdBy: userId }
-                });
-                if (address)
-                    res(address);
-            }
-            catch (err) {
-                rej(err);
-            }
-        });
-    }
-    async create(addressInfo) {
-        return new Promise(async (res, rej) => {
-            try {
-                const address = await __1.AddressModel.create({
-                    ...addressInfo,
+                const ledger = await __1.LedgerModel.create({
+                    ...ledgerInfo,
                     createdAt: new Date()
-                });
-                if (address)
-                    res(address);
+                }, transaction ? { transaction } : {});
+                if (ledger)
+                    res(ledger);
             }
             catch (err) {
                 rej(err);
             }
         });
     }
-    async update(id, address, transaction) {
+    async update(id, ledger, transaction) {
         return new Promise(async (res, rej) => {
             try {
-                const addressInfo = await __1.AddressModel.update(address, {
+                const ledgerInfo = await __1.LedgerModel.update(ledger, {
                     where: { id: id },
                     transaction: transaction
                 });
-                if (addressInfo[0] > 0)
+                if (ledgerInfo[0] > 0)
                     res(id);
-            }
-            catch (err) {
-                rej(err);
-            }
-        });
-    }
-    async updateDefault(id, isDefault, transaction) {
-        return new Promise(async (res, rej) => {
-            try {
-                const addressInfo = await __1.AddressModel.update({ type: isDefault ? "received" : "issued" }, {
-                    where: { id: id },
-                    transaction: transaction
-                });
-                if (addressInfo[0] > 0)
-                    res(id);
-            }
-            catch (err) {
-                rej(err);
-            }
-        });
-    }
-    async delete(id, transaction) {
-        return new Promise(async (res, rej) => {
-            try {
-                const address = await __1.AddressModel.destroy({
-                    where: { id: id },
-                    transaction: transaction
-                });
-                res(address);
             }
             catch (err) {
                 rej(err);
@@ -115,5 +72,5 @@ class AddressPersistor {
         });
     }
 }
-exports.AddressPersistor = AddressPersistor;
+exports.LedgerPersistor = LedgerPersistor;
 //# sourceMappingURL=index.js.map

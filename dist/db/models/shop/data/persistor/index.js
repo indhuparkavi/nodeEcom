@@ -1,13 +1,13 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.AddressPersistor = void 0;
+exports.ShopPersistor = void 0;
 const __1 = require("..");
-class AddressPersistor {
+class ShopPersistor {
     async get() {
         return new Promise(async (res, rej) => {
             try {
-                const addresses = await __1.AddressModel.findAll();
-                res(addresses);
+                const resp = await __1.ShopModel.findAll();
+                res(resp);
             }
             catch (err) {
                 rej(err);
@@ -17,97 +17,41 @@ class AddressPersistor {
     async getById(id) {
         return new Promise(async (res, rej) => {
             try {
-                const address = await __1.AddressModel.findOne({
+                const shop = await __1.ShopModel.findOne({
                     where: { id: id }
                 });
-                if (address)
-                    res(address);
+                if (shop)
+                    res(shop);
             }
             catch (err) {
                 rej(err);
             }
         });
     }
-    async getByUserId(userId) {
+    async create(shopInfo, transaction) {
         return new Promise(async (res, rej) => {
             try {
-                const address = await __1.AddressModel.findAll({
-                    where: { supervisorId: userId }
-                });
-                res(address);
-            }
-            catch (err) {
-                rej(err);
-            }
-        });
-    }
-    async getByDefaultAddress(userId) {
-        return new Promise(async (res, rej) => {
-            try {
-                const address = await __1.AddressModel.findOne({
-                    where: { supervisorId: userId }
-                });
-                if (address)
-                    res(address);
-            }
-            catch (err) {
-                rej(err);
-            }
-        });
-    }
-    async create(addressInfo) {
-        return new Promise(async (res, rej) => {
-            try {
-                const address = await __1.AddressModel.create({
-                    ...addressInfo,
+                const shop = await __1.ShopModel.create({
+                    ...shopInfo,
                     createdAt: new Date()
-                });
-                if (address)
-                    res(address);
+                }, { transaction: transaction });
+                if (shop)
+                    res(shop);
             }
             catch (err) {
                 rej(err);
             }
         });
     }
-    async update(id, address, transaction) {
+    async update(id, shop, transaction) {
         return new Promise(async (res, rej) => {
             try {
-                const addressInfo = await __1.AddressModel.update(address, {
+                const shopInfo = await __1.ShopModel.update(shop, {
                     where: { id: id },
                     transaction: transaction
                 });
-                if (addressInfo[0] > 0)
+                if (shopInfo[0] > 0)
                     res(id);
-            }
-            catch (err) {
-                rej(err);
-            }
-        });
-    }
-    async updateDefault(id, isDefault, transaction) {
-        return new Promise(async (res, rej) => {
-            try {
-                const addressInfo = await __1.AddressModel.update({ status: isDefault ? "active" : "inactive" }, {
-                    where: { id: id },
-                    transaction: transaction
-                });
-                if (addressInfo[0] > 0)
-                    res(id);
-            }
-            catch (err) {
-                rej(err);
-            }
-        });
-    }
-    async delete(id, transaction) {
-        return new Promise(async (res, rej) => {
-            try {
-                const address = await __1.AddressModel.destroy({
-                    where: { id: id },
-                    transaction: transaction
-                });
-                res(address);
             }
             catch (err) {
                 rej(err);
@@ -115,5 +59,5 @@ class AddressPersistor {
         });
     }
 }
-exports.AddressPersistor = AddressPersistor;
+exports.ShopPersistor = ShopPersistor;
 //# sourceMappingURL=index.js.map

@@ -52,6 +52,3 @@ export default ProductModel;
 
 ProductModel.belongsTo(SubCategoryModel, { foreignKey: 'subCategoryId' });
 SubCategoryModel.hasMany(ProductModel, { foreignKey: 'subCategoryId' });
-
-ProductModel.belongsToMany(Order, { through: 'ProductOrder' });
-Order.belongsToMany(ProductModel, { through: 'ProductOrder' });

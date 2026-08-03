@@ -2,9 +2,9 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Shop = void 0;
 class Shop {
-    constructor(address, contactNo, name, status, supervisorId, id) {
+    constructor(locationId, contactNo, name, status, supervisorId, id) {
         this.id = id;
-        this.address = address;
+        this.locationId = locationId;
         this.contactNo = contactNo;
         this.supervisorId = supervisorId;
         this.name = name;

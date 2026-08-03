@@ -1,7 +1,7 @@
-import { Employee } from "../../employee/entity";
 import { Ledger } from "../../ledger/entity";
 import { Location } from "../../location/entity";
 import { Product } from "../../product/entity";
+import { User } from "../../user/entity";
 
 export class Waste {
     id?: string;
@@ -11,7 +11,7 @@ export class Waste {
     product: Product;
     location: Location;
     ledger: Ledger;
-    supervisor: Employee;
+    supervisor: User;
     default?: boolean;
     createdAt?: Date;
     updatedAt?: Date;
@@ -23,7 +23,7 @@ export class Waste {
         product: Product,
         location: Location,
         ledger: Ledger,
-        supervisor: Employee,
+        supervisor: User,
         id?: string
     ) {
         this.id = id;

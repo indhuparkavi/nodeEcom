@@ -6,13 +6,13 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.InvoiceManagement = void 0;
 const http_status_codes_1 = require("http-status-codes");
 const entitys_1 = __importDefault(require("../../common/entitys"));
-const services_1 = require("../../subCategory/services");
 const persistor_1 = require("../data/persistor");
+const persistor_2 = require("../../order/data/persistor");
 class InvoiceManagement {
     async InvoiceById(id) {
         return new Promise(async (res, rej) => {
             try {
-                const response = new persistor_1.InvoicePersistor().getById(id);
+                const response = await new persistor_1.InvoicePersistor().getById(id);
                 if (!response) {
                     return rej(new entitys_1.default("Invoice not found", http_status_codes_1.StatusCodes.NOT_FOUND));
                 }
@@ -26,11 +26,11 @@ class InvoiceManagement {
     async invoiceByOrderId(orderId) {
         return new Promise(async (res, rej) => {
             try {
-                const order = new services_1.SubCategoryManagement().getById(orderId);
+                const order = await new persistor_2.OrderPersistor().getById(orderId);
                 if (!order) {
-                    return rej(new entitys_1.default('Subcategory not found', http_status_codes_1.StatusCodes.NOT_FOUND));
+                    return rej(new entitys_1.default('Order not found', http_status_codes_1.StatusCodes.NOT_FOUND));
                 }
-                const response = new persistor_1.InvoicePersistor().getByOrderId(orderId);
+                const response = await new persistor_1.InvoicePersistor().getByOrderId(orderId);
                 res(response);
             }
             catch (err) {
@@ -38,29 +38,14 @@ class InvoiceManagement {
             }
         });
     }
-    async invoiceByUserId(userId) {
-        return new Promise(async (res, rej) => {
-            try {
-                const order = new services_1.SubCategoryManagement().getById(userId);
-                if (!order) {
-                    return rej(new entitys_1.default('Subcategory not found', http_status_codes_1.StatusCodes.NOT_FOUND));
-                }
-                const response = new persistor_1.InvoicePersistor().getByUserId(userId);
-                res(response);
-            }
-            catch (err) {
-                rej(err);
-            }
-        });
-    }
-    async createInvoice(payload) {
+    async createInvoice(payload, transaction) {
         return new Promise(async (res, rej) => {
             try {
                 const err = this.validatorBody(payload);
                 if (err?.length) {
                     return rej(new entitys_1.default(`Bad Request, missing attributes are ${err.join(',')}`, http_status_codes_1.StatusCodes.BAD_REQUEST));
                 }
-                const response = new persistor_1.InvoicePersistor().create(payload);
+                const response = await new persistor_1.InvoicePersistor().create(payload, transaction);
                 res(response);
             }
             catch (err) {
@@ -68,13 +53,16 @@ class InvoiceManagement {
             }
         });
     }
-    validatorBody(address) {
+    validatorBody(invoice) {
         const missingAttributes = [];
-        if (!address.order) {
-            missingAttributes.push("price");
+        if (!invoice.invoiceNo) {
+            missingAttributes.push("invoiceNo");
         }
-        if (!address.user) {
-            missingAttributes.push("description");
+        if (!invoice.productId) {
+            missingAttributes.push("productId");
+        }
+        if (!invoice.createdBy) {
+            missingAttributes.push("createdBy");
         }
         return missingAttributes;
     }

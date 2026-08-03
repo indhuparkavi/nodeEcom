@@ -26,20 +26,6 @@ class InvoicePersistor {
             }
         });
     }
-    async getByUserId(userId) {
-        return new Promise(async (res, rej) => {
-            try {
-                const response = await __1.default.findAll({
-                    where: { userId: userId }
-                });
-                if (response)
-                    res(response);
-            }
-            catch (err) {
-                rej(err);
-            }
-        });
-    }
     async getByOrderId(orderId) {
         return new Promise(async (res, rej) => {
             try {
@@ -54,19 +40,13 @@ class InvoicePersistor {
             }
         });
     }
-    async create(payload) {
+    async create(payload, transaction) {
         return new Promise(async (res, rej) => {
             try {
-                if (!payload.order?.id || !payload.user.id) {
-                    rej("User Id or order id should not be null");
-                    return;
-                }
                 const response = await __1.default.create({
                     ...payload,
                     createdAt: new Date(),
-                    userId: payload.user.id,
-                    orderId: payload.order.id
-                });
+                }, transaction ? { transaction } : {});
                 if (response)
                     res(response);
             }

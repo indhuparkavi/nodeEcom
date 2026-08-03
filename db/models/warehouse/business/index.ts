@@ -4,7 +4,6 @@ import { WarehousePersistor } from "../data/persistor";
 import { Warehouse } from "../entity";
 import { sequelize } from "../../../connection";
 import { LocationManagement } from "../../location/business";
-import { Location } from "../../location/entity";
 
 export class WarehouseManagement {
 
@@ -42,14 +41,25 @@ export class WarehouseManagement {
             try {
                 const err = this.validatorBody(body);
                 if (err?.length) {
+                    await transaction.rollback();
                     return rej(new ApiError(`Bad Request, missing attributes are ${err.join(',')}`, StatusCodes.BAD_REQUEST))
                 }
                 const locationManagement = new LocationManagement();
-                const createdLocation = await locationManagement.create(body.location, transaction);
-                if (!createdLocation.id) {
-                    return rej(new ApiError(`Internal server error`, StatusCodes.INTERNAL_SERVER_ERROR));
+                let locationId: string | undefined = (body as any).locationId;
+                if ((body as any).location) {
+                    const createdLocation = await locationManagement.create((body as any).location, transaction);
+                    locationId = createdLocation.id;
                 }
-                const resp = await new WarehousePersistor().create(body, transaction);
+                if (!locationId) {
+                    await transaction.rollback();
+                    return rej(new ApiError(`Location is required`, StatusCodes.BAD_REQUEST));
+                }
+                const payload = {
+                    ...body,
+                    locationId,
+                } as any;
+                delete payload.location;
+                const resp = await new WarehousePersistor().create(payload, transaction);
                 await transaction.commit();
                 res(resp);
             } catch (err) {
@@ -72,7 +82,6 @@ export class WarehouseManagement {
             }
         })
     }
-
 
     validatorBody(body: Warehouse) {
         const missingAttributes = []

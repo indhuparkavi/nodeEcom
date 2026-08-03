@@ -3,48 +3,48 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.AddressManagement = void 0;
+exports.LedgerManagement = void 0;
 const http_status_codes_1 = require("http-status-codes");
 const entitys_1 = __importDefault(require("../../common/entitys"));
 const persistor_1 = require("../data/persistor");
 const connection_1 = require("../../../connection");
-class AddressManagement {
-    async addressByUserId(id) {
+class LedgerManagement {
+    async ledgerById(id) {
         return new Promise(async (res, rej) => {
             try {
-                const address = new persistor_1.AddressPersistor().getByUserId(id);
-                if (!address) {
-                    return rej(new entitys_1.default("Address not found", http_status_codes_1.StatusCodes.NOT_FOUND));
+                const ledger = await new persistor_1.LedgerPersistor().getByUserId(id);
+                if (!ledger) {
+                    return rej(new entitys_1.default("Ledger not found", http_status_codes_1.StatusCodes.NOT_FOUND));
                 }
-                res(address);
+                res(ledger);
             }
             catch (err) {
                 rej(err);
             }
         });
     }
-    async createAddress(address) {
+    async createLedger(ledger, transaction) {
         return new Promise(async (res, rej) => {
             try {
-                const err = this.validatorAddressBody(address);
+                const err = this.validatorLedgerBody(ledger);
                 if (err?.length) {
                     return rej(new entitys_1.default(`Bad Request, missing attributes are ${err.join(',')}`, http_status_codes_1.StatusCodes.BAD_REQUEST));
                 }
-                const addressInfo = await new persistor_1.AddressPersistor().create(address);
-                res(addressInfo);
+                const ledgerInfo = await new persistor_1.LedgerPersistor().create(ledger, transaction);
+                res(ledgerInfo);
             }
             catch (err) {
                 rej(err);
             }
         });
     }
-    async updateAddress(id, address, userId) {
+    async updateLedger(id, ledger, userId) {
         return new Promise(async (res, rej) => {
             const transaction = await connection_1.sequelize.transaction();
             try {
-                const addressInfo = await new persistor_1.AddressPersistor().update(id, address, transaction);
+                const ledgerInfo = await new persistor_1.LedgerPersistor().update(id, ledger, transaction);
                 await transaction.commit();
-                res(addressInfo);
+                res(ledgerInfo);
             }
             catch (err) {
                 await transaction.rollback();
@@ -52,44 +52,22 @@ class AddressManagement {
             }
         });
     }
-    async deleteAddress(id) {
-        return new Promise(async (res, rej) => {
-            try {
-                const addressInfo = new persistor_1.AddressPersistor().delete(id);
-                res(addressInfo);
-            }
-            catch (err) {
-                rej(err);
-            }
-        });
-    }
-    async deleteAddressByUser(userId, transaction) {
-        return new Promise(async (res, rej) => {
-            try {
-                const addressInfo = new persistor_1.AddressPersistor().delete(userId);
-                res(addressInfo);
-            }
-            catch (err) {
-                rej(err);
-            }
-        });
-    }
-    validatorAddressBody(address) {
+    validatorLedgerBody(ledger) {
         const missingAttributes = [];
-        if (!address.productId) {
+        if (!ledger.productId) {
             missingAttributes.push("productId");
         }
-        if (address.quantity === undefined || address.quantity === null) {
+        if (ledger.quantity === undefined || ledger.quantity === null) {
             missingAttributes.push("quantity");
         }
-        if (address.price === undefined || address.price === null) {
+        if (ledger.price === undefined || ledger.price === null) {
             missingAttributes.push("price");
         }
-        if (!address.uom) {
+        if (!ledger.uom) {
             missingAttributes.push("uom");
         }
         return missingAttributes;
     }
 }
-exports.AddressManagement = AddressManagement;
+exports.LedgerManagement = LedgerManagement;
 //# sourceMappingURL=index.js.map

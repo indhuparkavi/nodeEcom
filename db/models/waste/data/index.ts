@@ -2,7 +2,7 @@ import { CreationOptional, DataTypes, InferAttributes, InferCreationAttributes, 
 import { sequelize } from '../../../connection';
 import { Product } from "../../product/entity";
 import { Ledger } from "../../ledger/entity";
-import { Employee } from "../../employee/entity";
+import { User } from "../../user/entity";
 
 export class WasteModel extends Model<InferAttributes<WasteModel>, InferCreationAttributes<WasteModel>> {
     declare id: CreationOptional<string>;
@@ -16,7 +16,7 @@ export class WasteModel extends Model<InferAttributes<WasteModel>, InferCreation
     declare product: NonAttribute<Product>;
     declare ledger: NonAttribute<Ledger>;
     declare location: NonAttribute<Location>;
-    declare supervisor: NonAttribute<Employee>
+    declare supervisor: NonAttribute<User>
     declare default?: boolean;
     declare createdAt: CreationOptional<Date>;
     declare updatedAt: CreationOptional<Date>;

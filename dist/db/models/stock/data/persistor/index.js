@@ -1,13 +1,17 @@
 "use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.AddressPersistor = void 0;
+exports.StockPersistor = void 0;
 const __1 = require("..");
-class AddressPersistor {
+const data_1 = __importDefault(require("../../../product/data"));
+class StockPersistor {
     async get() {
         return new Promise(async (res, rej) => {
             try {
-                const addresses = await __1.AddressModel.findAll();
-                res(addresses);
+                const resp = await __1.StockModel.findAll();
+                res(resp);
             }
             catch (err) {
                 rej(err);
@@ -17,97 +21,88 @@ class AddressPersistor {
     async getById(id) {
         return new Promise(async (res, rej) => {
             try {
-                const address = await __1.AddressModel.findOne({
+                const resp = await __1.StockModel.findOne({
                     where: { id: id }
                 });
-                if (address)
-                    res(address);
+                if (resp)
+                    res(resp);
             }
             catch (err) {
                 rej(err);
             }
         });
     }
-    async getByUserId(userId) {
+    async getByLocationId(locationId) {
         return new Promise(async (res, rej) => {
             try {
-                const address = await __1.AddressModel.findAll({
-                    where: { productId: userId }
+                const resp = await __1.StockModel.findOne({
+                    where: { locationId },
+                    include: [
+                        {
+                            model: data_1.default,
+                            as: 'product'
+                        }
+                    ]
                 });
-                res(address);
+                if (resp)
+                    res(resp);
             }
             catch (err) {
                 rej(err);
             }
         });
     }
-    async getByDefaultAddress(userId) {
+    async getByProductId(productId) {
         return new Promise(async (res, rej) => {
             try {
-                const address = await __1.AddressModel.findOne({
-                    where: { productId: userId }
+                const resp = await __1.StockModel.findOne({
+                    where: { productId }
                 });
-                if (address)
-                    res(address);
+                if (resp)
+                    res(resp);
             }
             catch (err) {
                 rej(err);
             }
         });
     }
-    async create(addressInfo) {
+    async getByProductAndLocation(productId, locationId) {
         return new Promise(async (res, rej) => {
             try {
-                const address = await __1.AddressModel.create({
-                    ...addressInfo,
+                const resp = await __1.StockModel.findOne({
+                    where: { productId, locationId }
+                });
+                res(resp);
+            }
+            catch (err) {
+                rej(err);
+            }
+        });
+    }
+    async create(body, transaction) {
+        return new Promise(async (res, rej) => {
+            try {
+                const resp = await __1.StockModel.create({
+                    ...body,
                     createdAt: new Date()
-                });
-                if (address)
-                    res(address);
+                }, transaction ? { transaction } : {});
+                if (resp)
+                    res(resp);
             }
             catch (err) {
                 rej(err);
             }
         });
     }
-    async update(id, address, transaction) {
+    async update(id, body, transaction) {
         return new Promise(async (res, rej) => {
             try {
-                const addressInfo = await __1.AddressModel.update(address, {
+                const resp = await __1.StockModel.update(body, {
                     where: { id: id },
                     transaction: transaction
                 });
-                if (addressInfo[0] > 0)
+                if (resp[0] > 0)
                     res(id);
-            }
-            catch (err) {
-                rej(err);
-            }
-        });
-    }
-    async updateDefault(id, isDefault, transaction) {
-        return new Promise(async (res, rej) => {
-            try {
-                const addressInfo = await __1.AddressModel.update({ status: isDefault ? "instock" : "outofstock" }, {
-                    where: { id: id },
-                    transaction: transaction
-                });
-                if (addressInfo[0] > 0)
-                    res(id);
-            }
-            catch (err) {
-                rej(err);
-            }
-        });
-    }
-    async delete(id, transaction) {
-        return new Promise(async (res, rej) => {
-            try {
-                const address = await __1.AddressModel.destroy({
-                    where: { id: id },
-                    transaction: transaction
-                });
-                res(address);
             }
             catch (err) {
                 rej(err);
@@ -115,5 +110,5 @@ class AddressPersistor {
         });
     }
 }
-exports.AddressPersistor = AddressPersistor;
+exports.StockPersistor = StockPersistor;
 //# sourceMappingURL=index.js.map

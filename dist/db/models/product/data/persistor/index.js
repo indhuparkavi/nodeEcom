@@ -24,7 +24,7 @@ class ProductPersistor {
                 const response = await __1.default.findOne({
                     where: { id: id },
                     include: [
-                        { model: subCategory_1.default }
+                        { model: subCategory_1.default, as: 'subCategory' }
                     ]
                 });
                 if (response)
@@ -74,7 +74,7 @@ class ProductPersistor {
         return new Promise(async (res, rej) => {
             try {
                 if (!payload.subCategory?.id) {
-                    rej("User Id should not be null");
+                    rej("SubCategory Id should not be null");
                     return;
                 }
                 const response = await __1.default.create({
@@ -98,19 +98,6 @@ class ProductPersistor {
                 });
                 if (response[0] > 0)
                     res(id);
-            }
-            catch (err) {
-                rej(err);
-            }
-        });
-    }
-    async delete(id) {
-        return new Promise(async (res, rej) => {
-            try {
-                const response = await __1.default.destroy({
-                    where: { id: id }
-                });
-                res(response);
             }
             catch (err) {
                 rej(err);

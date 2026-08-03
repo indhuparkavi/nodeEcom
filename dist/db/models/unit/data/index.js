@@ -1,12 +1,12 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.AddressModel = exports.UnitModel = void 0;
+exports.UnitModel = void 0;
 const sequelize_1 = require("sequelize");
 const connection_1 = require("../../../connection");
+const data_1 = require("../../warehouse/data");
 class UnitModel extends sequelize_1.Model {
 }
 exports.UnitModel = UnitModel;
-exports.AddressModel = UnitModel;
 UnitModel.init({
     id: {
         type: sequelize_1.DataTypes.UUID,
@@ -22,14 +22,12 @@ UnitModel.init({
         type: sequelize_1.DataTypes.ARRAY(sequelize_1.DataTypes.STRING),
         allowNull: false,
     },
-    aisle: {
-        type: sequelize_1.DataTypes.STRING,
-    },
-    shelf: {
+    status: {
         type: sequelize_1.DataTypes.STRING,
     },
     storageCapacity: {
         type: sequelize_1.DataTypes.FLOAT,
+        allowNull: false,
     },
     storageAvailable: {
         type: sequelize_1.DataTypes.FLOAT,
@@ -47,4 +45,6 @@ UnitModel.init({
     tableName: 'units',
     sequelize: connection_1.sequelize
 });
+UnitModel.belongsTo(data_1.WarehouseModel, { foreignKey: "warehouseId" });
+data_1.WarehouseModel.hasMany(UnitModel, { foreignKey: "warehouseId" });
 //# sourceMappingURL=index.js.map

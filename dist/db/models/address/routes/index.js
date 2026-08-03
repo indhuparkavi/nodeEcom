@@ -11,9 +11,37 @@ const verifyUserPermission_1 = require("../../../middleware/verifyUserPermission
 exports.addressRoute = (0, express_1.Router)();
 exports.addressRoute.get('/user', verifyToken_1.verifyToken, verifyUserPermission_1.userAccess, async (req, res) => {
     try {
-        const id = req.user.id;
         const manage = new business_1.AddressManagement();
-        res.send(new entitys_1.SuccessResponse(await manage.addressByUserId(id), 'Retrived successfully', http_status_codes_1.StatusCodes.OK));
+        res.send(new entitys_1.SuccessResponse(await manage.addressByUserId(req.user.id), 'Retrived successfully', http_status_codes_1.StatusCodes.OK));
+    }
+    catch (err) {
+        (0, errorHandler_1.errorHandler)(err, res);
+    }
+});
+exports.addressRoute.get('/default', verifyToken_1.verifyToken, verifyUserPermission_1.userAccess, async (req, res) => {
+    try {
+        const manage = new business_1.AddressManagement();
+        res.send(new entitys_1.SuccessResponse(await manage.defaultAddressByUserId(req.user.id), 'Retrived successfully', http_status_codes_1.StatusCodes.OK));
+    }
+    catch (err) {
+        (0, errorHandler_1.errorHandler)(err, res);
+    }
+});
+exports.addressRoute.get('/:id', verifyToken_1.verifyToken, verifyUserPermission_1.userAccess, async (req, res) => {
+    try {
+        const id = req.params.id;
+        const manage = new business_1.AddressManagement();
+        res.send(new entitys_1.SuccessResponse(await manage.address(id), 'Retrived successfully', http_status_codes_1.StatusCodes.OK));
+    }
+    catch (err) {
+        (0, errorHandler_1.errorHandler)(err, res);
+    }
+});
+exports.addressRoute.post('/customer', verifyToken_1.verifyToken, verifyUserPermission_1.userAccess, async (req, res) => {
+    try {
+        const body = req.body;
+        const manage = new business_1.AddressManagement();
+        res.send(new entitys_1.SuccessResponse(await manage.createAddressCustomer(body), 'Created successfully', http_status_codes_1.StatusCodes.CREATED));
     }
     catch (err) {
         (0, errorHandler_1.errorHandler)(err, res);
@@ -23,7 +51,7 @@ exports.addressRoute.post('/', verifyToken_1.verifyToken, verifyUserPermission_1
     try {
         const body = req.body;
         const manage = new business_1.AddressManagement();
-        res.send(new entitys_1.SuccessResponse(await manage.createCustomerAddress(body), 'Created successfully', http_status_codes_1.StatusCodes.CREATED));
+        res.send(new entitys_1.SuccessResponse(await manage.createAddress(body), 'Created successfully', http_status_codes_1.StatusCodes.CREATED));
     }
     catch (err) {
         (0, errorHandler_1.errorHandler)(err, res);
@@ -34,7 +62,7 @@ exports.addressRoute.put('/:id', verifyToken_1.verifyToken, verifyUserPermission
         const id = req.params.id;
         const body = req.body;
         const manage = new business_1.AddressManagement();
-        res.send(new entitys_1.SuccessResponse(await manage.updateAddress(id, body, req.user.id), 'Updated successfully', http_status_codes_1.StatusCodes.ACCEPTED));
+        res.send(new entitys_1.SuccessResponse(await manage.updateAddress(id, body), 'Updated successfully', http_status_codes_1.StatusCodes.ACCEPTED));
     }
     catch (err) {
         (0, errorHandler_1.errorHandler)(err, res);
@@ -44,17 +72,7 @@ exports.addressRoute.delete('/:id', verifyToken_1.verifyToken, verifyUserPermiss
     try {
         const id = req.params.id;
         const manage = new business_1.AddressManagement();
-        res.send(new entitys_1.SuccessResponse(await manage.deleteAddress(id), 'Deleted successfully', http_status_codes_1.StatusCodes.ACCEPTED));
-    }
-    catch (err) {
-        (0, errorHandler_1.errorHandler)(err, res);
-    }
-});
-exports.addressRoute.get('/default', verifyToken_1.verifyToken, verifyUserPermission_1.userAccess, async (req, res) => {
-    try {
-        const id = req.params.id;
-        const manage = new business_1.AddressManagement();
-        res.send(new entitys_1.SuccessResponse(await manage.deleteAddress(id), 'Retrived successfully', http_status_codes_1.StatusCodes.ACCEPTED));
+        res.send(new entitys_1.SuccessResponse(await manage.deleteAddress(req.user.id, id), 'Deleted successfully', http_status_codes_1.StatusCodes.ACCEPTED));
     }
     catch (err) {
         (0, errorHandler_1.errorHandler)(err, res);

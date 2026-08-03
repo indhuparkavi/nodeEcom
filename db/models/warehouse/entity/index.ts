@@ -1,4 +1,3 @@
-import { Employee } from "../../employee/entity";
 import { Location } from "../../location/entity";
 import { User } from "../../user/entity";
 
@@ -10,7 +9,7 @@ export class Warehouse {
     storageCapacity: number;
     storageAvailable: number;
     storageOccupied: number;
-    supervisor?: Employee;
+    supervisor?: User;
     contactNo?: string;
     createdAt?: Date;
     updatedAt?: Date;
@@ -23,7 +22,7 @@ export class Warehouse {
         storageAvailable: number,
         storageOccupied: number,
         contactNo: string,
-        supervisor: Employee,
+        supervisor: User,
         id?: string
     ) {
         this.id = id;

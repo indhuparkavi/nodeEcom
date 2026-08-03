@@ -1,7 +1,9 @@
 import { CreationOptional, DataTypes, InferAttributes, InferCreationAttributes, Model, NonAttribute, UUIDV4 } from "sequelize";
 import { sequelize } from '../../../connection';
 import { Location } from "../../location/entity";
-import { Employee } from "../../employee/entity";
+import { User } from "../../user/entity";
+import UserModel from "../../user/data/user";
+import { LocationModel } from "../../location/data";
 
 export class WarehouseModel extends Model<InferAttributes<WarehouseModel>, InferCreationAttributes<WarehouseModel>> {
     declare id: CreationOptional<string>;
@@ -13,7 +15,7 @@ export class WarehouseModel extends Model<InferAttributes<WarehouseModel>, Infer
     declare storageOccupied: number;
     declare contactNo?: string;
     declare supervisorId: CreationOptional<string>;
-    declare supervisor: NonAttribute<Employee>;
+    declare supervisor: NonAttribute<User>;
     declare location: NonAttribute<Location>;
     declare createdAt: CreationOptional<Date>;
     declare updatedAt: CreationOptional<Date>;
@@ -69,4 +71,25 @@ WarehouseModel.init({
 }, {
     tableName: 'warehouses',
     sequelize
+})
+
+// Customer (User) -> Order
+WarehouseModel.belongsTo(UserModel, {
+    foreignKey: 'supervisorId',
+    as: 'users'
+});
+
+UserModel.hasMany(WarehouseModel, {
+    foreignKey: 'supervisorId',
+    as: 'orders'
+});
+
+WarehouseModel.belongsTo(LocationModel, {
+    foreignKey: 'locationId',
+    as: 'locations'
+});
+
+LocationModel.hasMany(WarehouseModel, {
+    foreignKey: 'locationId',
+    as: 'locations'
 })

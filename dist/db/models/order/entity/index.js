@@ -2,13 +2,15 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Order = void 0;
 class Order {
-    constructor(code, quantity, sellingPrice, status, orderedDate, user) {
-        this.code = code;
+    constructor(orderedBy, orderType, orderNo, quantity, price, status, orderedDate, customer) {
+        this.orderNo = orderNo;
         this.quantity = quantity;
-        this.sellingPrice = sellingPrice;
+        this.price = price;
         this.orderedDate = orderedDate;
         this.status = status;
-        this.user = user;
+        this.customer = customer;
+        this.orderedBy = orderedBy;
+        this.orderType = orderType;
     }
 }
 exports.Order = Order;

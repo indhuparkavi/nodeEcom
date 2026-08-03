@@ -5,13 +5,12 @@ import { Ledger } from "../entity";
 import { Transaction } from "sequelize";
 import { sequelize } from "../../../connection";
 
-
 export class LedgerManagement {
 
     async ledgerById(id: string): Promise<Ledger[]> {
         return new Promise(async (res, rej) => {
             try {
-                const ledger = new LedgerPersistor().getByUserId(id);
+                const ledger = await new LedgerPersistor().getByUserId(id);
                 if (!ledger) {
                     return rej(new ApiError("Ledger not found", StatusCodes.NOT_FOUND))
                 }
@@ -22,14 +21,14 @@ export class LedgerManagement {
         })
     }
 
-    async createLedger(ledger: Ledger): Promise<Ledger> {
+    async createLedger(ledger: Ledger, transaction?: Transaction): Promise<Ledger> {
         return new Promise(async (res, rej) => {
             try {
                 const err = this.validatorLedgerBody(ledger);
                 if (err?.length) {
                     return rej(new ApiError(`Bad Request, missing attributes are ${err.join(',')}`, StatusCodes.BAD_REQUEST))
                 }
-                const ledgerInfo = await new LedgerPersistor().create(ledger)
+                const ledgerInfo = await new LedgerPersistor().create(ledger, transaction)
                 res(ledgerInfo);
             } catch (err) {
                 rej(err)

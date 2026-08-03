@@ -8,7 +8,6 @@ const sequelize_1 = require("sequelize");
 const role_1 = __importDefault(require("../../role/data/role"));
 const data_1 = __importDefault(require("../../profile/data"));
 const connection_1 = require("../../../connection");
-const data_2 = require("../../address/data");
 class UserModel extends sequelize_1.Model {
 }
 exports.UserModel = UserModel;
@@ -18,6 +17,9 @@ UserModel.init({
         primaryKey: true,
         allowNull: false,
         defaultValue: sequelize_1.DataTypes.UUIDV4
+    },
+    profileId: {
+        type: sequelize_1.DataTypes.UUID,
     },
     roleId: {
         type: sequelize_1.DataTypes.UUID,
@@ -42,8 +44,6 @@ UserModel.init({
 exports.default = UserModel;
 UserModel.belongsTo(role_1.default, { foreignKey: 'roleId', as: 'role' });
 role_1.default.hasMany(UserModel, { foreignKey: 'roleId' });
-UserModel.hasOne(data_1.default, { foreignKey: 'userId' });
-data_1.default.belongsTo(UserModel, { foreignKey: 'userId' });
-UserModel.hasMany(data_2.AddressModel, { foreignKey: 'userId' });
-data_2.AddressModel.belongsTo(UserModel, { foreignKey: 'userId' });
+UserModel.belongsTo(data_1.default, { foreignKey: 'profileId' });
+data_1.default.hasOne(UserModel, { foreignKey: 'profileId' });
 //# sourceMappingURL=user.js.map

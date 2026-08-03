@@ -4,15 +4,21 @@
 module.exports = {
   up: (queryInterface, Sequelize) => queryInterface.sequelize.transaction(
     async (transaction) => {
-      await queryInterface.addColumn('stocks', 'locationId', {
-        type: Sequelize.UUID,
-        allowNull: false,
-        references: {
-          model: 'locations',
-          key: 'id'
-        },
-        onDelete: 'RESTRICT'
-      }, { transaction });
+      const tableInfo = await queryInterface.describeTable('stocks').catch(() => null);
+      if (!tableInfo) {
+        return;
+      }
+      if (!tableInfo.locationId) {
+        await queryInterface.addColumn('stocks', 'locationId', {
+          type: Sequelize.UUID,
+          allowNull: false,
+          references: {
+            model: 'locations',
+            key: 'id'
+          },
+          onDelete: 'RESTRICT'
+        }, { transaction });
+      }
     }
   ),
 

@@ -38,7 +38,7 @@ class DeliveryPersistor {
             }
         });
     }
-    async create(payload) {
+    async create(payload, transaction) {
         return new Promise(async (res, rej) => {
             try {
                 if (!payload.order?.id) {
@@ -49,7 +49,7 @@ class DeliveryPersistor {
                     ...payload,
                     createdAt: new Date(),
                     orderId: payload.order.id
-                });
+                }, transaction ? { transaction } : {});
                 if (response)
                     res(response);
             }
@@ -58,11 +58,12 @@ class DeliveryPersistor {
             }
         });
     }
-    async update(id, payload) {
+    async update(id, payload, transaction) {
         return new Promise(async (res, rej) => {
             try {
                 const response = await __1.default.update(payload, {
-                    where: { id: id }
+                    where: { id: id },
+                    transaction: transaction
                 });
                 if (response[0] > 0)
                     res(id);

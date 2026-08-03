@@ -7,12 +7,12 @@ exports.DeliveryManagement = void 0;
 const http_status_codes_1 = require("http-status-codes");
 const entitys_1 = __importDefault(require("../../common/entitys"));
 const persistor_1 = require("../data/persistor");
-const services_1 = require("../../subCategory/services");
+const persistor_2 = require("../../order/data/persistor");
 class DeliveryManagement {
     async deliveryById(id) {
         return new Promise(async (res, rej) => {
             try {
-                const response = new persistor_1.DeliveryPersistor().getById(id);
+                const response = await new persistor_1.DeliveryPersistor().getById(id);
                 if (!response) {
                     return rej(new entitys_1.default("Delivery not found", http_status_codes_1.StatusCodes.NOT_FOUND));
                 }
@@ -26,11 +26,11 @@ class DeliveryManagement {
     async deliveryByOrderId(orderId) {
         return new Promise(async (res, rej) => {
             try {
-                const order = new services_1.SubCategoryManagement().getById(orderId);
+                const order = await new persistor_2.OrderPersistor().getById(orderId);
                 if (!order) {
                     return rej(new entitys_1.default('Order not found', http_status_codes_1.StatusCodes.NOT_FOUND));
                 }
-                const response = new persistor_1.DeliveryPersistor().getByOrderId(orderId);
+                const response = await new persistor_1.DeliveryPersistor().getByOrderId(orderId);
                 res(response);
             }
             catch (err) {
@@ -38,14 +38,14 @@ class DeliveryManagement {
             }
         });
     }
-    async createDelivery(payload) {
+    async createDelivery(payload, transaction) {
         return new Promise(async (res, rej) => {
             try {
                 const err = this.validatorBody(payload);
                 if (err?.length) {
                     return rej(new entitys_1.default(`Bad Request, missing attributes are ${err.join(',')}`, http_status_codes_1.StatusCodes.BAD_REQUEST));
                 }
-                const response = new persistor_1.DeliveryPersistor().create(payload);
+                const response = await new persistor_1.DeliveryPersistor().create(payload, transaction);
                 res(response);
             }
             catch (err) {
@@ -56,7 +56,7 @@ class DeliveryManagement {
     async updateDelivery(id, payload) {
         return new Promise(async (res, rej) => {
             try {
-                const response = new persistor_1.DeliveryPersistor().update(id, payload);
+                const response = await new persistor_1.DeliveryPersistor().update(id, payload);
                 res(response);
             }
             catch (err) {
@@ -68,9 +68,6 @@ class DeliveryManagement {
         const missingAttributes = [];
         if (!address.estimatedDate) {
             missingAttributes.push("estimatedDate");
-        }
-        if (!address.deliveriedDate) {
-            missingAttributes.push("deliveriedDate");
         }
         if (!address.status) {
             missingAttributes.push("status");
