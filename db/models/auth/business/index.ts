@@ -58,23 +58,22 @@ export class AuthManagement {
 
     async login(payload: Auth): Promise<string> {
         return new Promise(async (res, rej) => {
-            const t = await sequelize.transaction();
             try {
                 const err = this.validatorAuthBody(payload);
                 if (err?.length) {
                     return rej(new ApiError(`Bad Request, missing attributes are ${err.join(',')}`, StatusCodes.BAD_REQUEST))
                 }
-                const isUserExist = await new AuthPersistor().getByEmailContact(payload?.contact ?? payload.email);
+                const isUserExist = await new AuthPersistor().getByEmailContact(payload.contact, payload.email);
                 if (isUserExist.id && payload.password && isUserExist.password) {
                     const isMatch = await bcrypt.compareSync(payload.password, isUserExist.password);
                     if (isMatch) {
                         const getUserInfo = await new UserManagement().user(isUserExist.userId);
 
-                        // Send login notification email
-                        const emailService = new EmailService();
-                        if (isUserExist.email) {
-                            await emailService.sendSignUpNotification(isUserExist.email);
-                        }
+                        // // Send login notification email
+                        // const emailService = new EmailService();
+                        // if (isUserExist.email) {
+                        //     await emailService.sendSignUpNotification(isUserExist.email);
+                        // }
 
                         res(this.generateToken(getUserInfo));
                     }
@@ -158,4 +157,3 @@ export class AuthManagement {
         return missingAttributes
     }
 }
-

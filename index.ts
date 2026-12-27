@@ -14,14 +14,13 @@ import { orderRoute } from "./db/models/order/routes";
 import { invoiceRoute } from "./db/models/invoice/routes";
 import { paymentRoute } from "./db/models/payment/routes";
 import { deliveryRoute } from "./db/models/delivery/routes";
-import { ProductManagement } from "./db/models/product/business";
-import fs from 'fs/promises';
 import { authRoute } from "./db/models/auth/routes";
+import { warehouseRouter } from "./db/models/warehouse/routes";
 
 
 const app = express();
 
-const port = process.env.PORT || 5000
+const port = 5000
 
 app.use((req, res, next) => {
     res.header("Access-Control-Allow-Origin", "*");
@@ -36,12 +35,19 @@ app.use((req, res, next) => {
 
 app.use(express.json());
 
+app.use((req, res, next) => {
+    console.log("Incoming Request:", req.method, req.originalUrl);
+    console.log("Headers:", req.headers);
+    next();
+});
+
 app.use("/api/roles", roleRoute);
 app.use("/api/categories", categoryRoute);
 app.use("/api/subCategories", subCategoryRoute);
 app.use("/api/addresses", addressRoute);
 app.use("/api/profiles", profileRoute);
 app.use("/api/users", userRoute);
+app.use("/api/warehouses", warehouseRouter);
 app.use("/api/products", productRoute);
 app.use("/api/orders", orderRoute);
 app.use("/api/invoices", invoiceRoute);
@@ -86,8 +92,8 @@ const startServer = async () => {
         //     console.error('Failed seeded products');
         // }
 
-        app.listen(port, () => {
-            console.log('App Running');
+        app.listen(port, "0.0.0.0", () => {
+            console.log(`App Running on port ${port}`);
         });
 
     } catch (err) {

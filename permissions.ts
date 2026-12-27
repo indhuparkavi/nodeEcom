@@ -24,7 +24,7 @@ enum Resource {
     variant = "variant",
     stock = "stock",
     unit = "unit",
-    warehouse = "warehouse",
+    warehouse = "warehouses",
     waste = "waste"
 }
 

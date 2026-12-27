@@ -81,7 +81,7 @@ WarehouseModel.belongsTo(UserModel, {
 
 UserModel.hasMany(WarehouseModel, {
     foreignKey: 'supervisorId',
-    as: 'orders'
+    as: 'warehouses'
 });
 
 WarehouseModel.belongsTo(LocationModel, {

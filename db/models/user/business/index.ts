@@ -15,31 +15,23 @@ import { profile } from "node:console";
 export const saltRound = 10
 
 export class UserManagement {
-    // async users(requestedBy: User): Promise<User[]> {
-    //     return new Promise(async (res, rej) => {
-    //         try {
-    //             if (!this.hasAccess(requestedBy.role)) {
-    //                 throw new ApiError(`Forbidden`, StatusCodes.FORBIDDEN);
-    //             }
-    //             const users = await new UserPersistor().get();
-    //             if (!users) {
-    //                 return rej(new ApiError('User not found', StatusCodes.NOT_FOUND))
-    //             }
-    //             res(users)
-    //         } catch (err) {
-    //             rej(err)
-    //         }
-    //     })
-    // }
+    async users(requestedBy: User): Promise<User[]> {
+        if (!this.hasAccess(requestedBy.role)) {
+            throw new ApiError("Forbidden", StatusCodes.FORBIDDEN);
+        }
+        return new UserPersistor().get();
+    }
 
     async user(id: string): Promise<User> {
         return new Promise(async (res, rej) => {
             try {
                 const user = await new UserPersistor().getById(id);
+                console.log(user);
 
                 if (!user) {
                     return rej(new ApiError('User not found', StatusCodes.NOT_FOUND))
                 }
+                return res(user);
             } catch (err) {
                 rej(err)
             }

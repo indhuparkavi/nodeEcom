@@ -9,7 +9,7 @@ import { verifyToken } from "../../middleware/verifyToken";
 
 export const categoryRoute = Router();
 
-categoryRoute.get('/', verifyToken,
+categoryRoute.get('/',
     async (req, res) => {
         try {
             const categoryManagement = new CategoryManagement();
@@ -74,7 +74,6 @@ categoryRoute.delete('/:id',
 // }
 
 const transform = (data: any) => {
-
     let category = {} as Category;
 
     if (data.id) {
@@ -84,5 +83,5 @@ const transform = (data: any) => {
     if (data.name) {
         category.name = data.name;
     }
-    return category
+    return category;
 }

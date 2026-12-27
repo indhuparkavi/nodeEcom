@@ -53,5 +53,5 @@ export default UserModel;
 UserModel.belongsTo(Role, { foreignKey: 'roleId', as: 'role' });
 Role.hasMany(UserModel, { foreignKey: 'roleId' });
 
-UserModel.belongsTo(ProfileModel, { foreignKey: 'profileId' });
+UserModel.belongsTo(ProfileModel, { foreignKey: 'profileId', as: 'profile' });
 ProfileModel.hasOne(UserModel, { foreignKey: 'profileId' });

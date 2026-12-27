@@ -12,25 +12,25 @@ import { onlyAdmin } from "../../../middleware/onlyAdmin";
 
 export const userRoute = Router();
 
-// userRoute.get('/', verifyToken, onlyAdmin,
-//     async (req: AuthRequest, res) => {
-//         try {
-//             const manage = new UserManagement();
-//             res.send(new SuccessResponse(await manage.users(req.user), 'Retrived successfully', StatusCodes.OK));
-//         } catch (err) {
-//             errorHandler(err, req)
-//         }
-//     }
-// )
-
-userRoute.get('/:id', verifyToken, userAccess,
+userRoute.get('/', verifyToken, onlyAdmin,
     async (req: AuthRequest, res) => {
         try {
-            const id = req.params.id as string
+            const manage = new UserManagement();
+            res.send(new SuccessResponse(await manage.users(req.user), 'Retrieved successfully', StatusCodes.OK));
+        } catch (err) {
+            errorHandler(err, res)
+        }
+    }
+)
+
+userRoute.get('/user', verifyToken, userAccess,
+    async (req: AuthRequest, res) => {
+        try {
+            const id = req.user.id as string
             const manage = new UserManagement();
             res.send(new SuccessResponse(await manage.user(id), 'Retrived successfully', StatusCodes.OK))
         } catch (err) {
-            errorHandler(err, req)
+            errorHandler(err, res)
         }
     }
 )
@@ -54,7 +54,7 @@ userRoute.delete('/:id', verifyToken, userAccess,
             const management = new UserManagement();
             res.send(new SuccessResponse(await management.deleteUser(id), 'Deleted successfully', StatusCodes.ACCEPTED))
         } catch (err) {
-            errorHandler(err, req)
+            errorHandler(err, res)
         }
     }
 )
@@ -67,7 +67,7 @@ userRoute.put('/resetPassword', verifyToken, userAccess,
             const management = new AuthManagement();
             res.send(new SuccessResponse(await management.resetPassword(body, user), 'Updated successfully', StatusCodes.ACCEPTED))
         } catch (err) {
-            errorHandler(err, req)
+            errorHandler(err, res)
         }
     }
 )

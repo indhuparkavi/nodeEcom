@@ -19,7 +19,7 @@ productRoute.get('/:id',
     }
 )
 
-productRoute.get('/', verifyToken,
+productRoute.get('/',
     async (req, res) => {
         try {
             const manage = new ProductManagement();

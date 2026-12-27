@@ -8,7 +8,7 @@ import { verifyToken } from "../../middleware/verifyToken";
 
 export const subCategoryRoute = Router();
 
-subCategoryRoute.get('/', verifyToken,
+subCategoryRoute.get('/',
     async (req, res) => {
         try {
             const subCategoryManagement = new SubCategoryManagement();
@@ -19,7 +19,7 @@ subCategoryRoute.get('/', verifyToken,
     }
 )
 
-subCategoryRoute.get('/:id', verifyToken,
+subCategoryRoute.get('/:id',
     async (req, res) => {
         try {
             const id = req.params.id as string
@@ -35,7 +35,6 @@ subCategoryRoute.post('/', verifyToken,
     async (req, res) => {
         try {
             const category = req.body;
-            console.log(category)
             const subCategoryManagement = new SubCategoryManagement();
             res.send(new SuccessResponse(await subCategoryManagement.create(transform(category)), 'Category created successfully', StatusCodes.CREATED))
         } catch (err) {

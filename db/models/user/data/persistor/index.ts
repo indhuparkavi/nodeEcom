@@ -7,19 +7,37 @@ import ProfileModel from "../../../profile/data";
 
 export class UserPersistor {
 
-    // async get(): Promise<User[]> {
-    //     return new Promise(async (res, rej) => {
-    //         try {
-    //             const users = await UserModel.findAll();
-    //             res(users);
-    //         } catch (err) {
-    //             rej(err)
-    //         }
-    //     })
-    // }
+    async get(): Promise<User[]> {
+        const users = await UserModel.findAll({
+            include: [
+                {
+                    model: Role,
+                    as: "role",
+                    attributes: ["id", "name"],
+                },
+                {
+                    model: ProfileModel,
+                    as: "profile",
+                    required: false,
+                },
+            ],
+        });
+
+        return users.map((user) => ({
+            id: user.id,
+            active: user.active,
+            createdAt: user.createdAt,
+            role: {
+                id: user.role.id,
+                name: user.role.name,
+            },
+            ...(user.profile ? { profile: user.profile } : {}),
+        }));
+    }
 
     async getById(id: string): Promise<User | null> {
         return new Promise(async (res, rej) => {
+            console.log(id, "id")
             try {
                 const user = await UserModel.findOne({
                     where: { id },
@@ -32,6 +50,7 @@ export class UserPersistor {
                         {
                             model: ProfileModel,
                             as: 'profile',
+                            required: false,
                         },
 
                     ]
@@ -42,7 +61,8 @@ export class UserPersistor {
                         role: {
                             id: user.role.id,
                             name: user.role.name,
-                        }
+                        },
+                        ...(user.profile ? { profile: user.profile } : {}),
                     });
                 } else res(null)
 
