@@ -91,15 +91,18 @@ export class StockPersistor {
         })
     }
 
-    async update(id: string, body: Stock, transaction?: Transaction): Promise<string> {
+    async update(id: string, body: Partial<Stock>, transaction?: Transaction): Promise<string> {
         return new Promise(async (res, rej) => {
             try {
-                const resp = await StockModel.update(body, {
+                if (Object.keys(body).length === 0) {
+                    res(id);
+                    return;
+                }
+                await StockModel.update(body, {
                     where: { id: id },
                     transaction: transaction
                 });
-                if (resp[0] > 0)
-                    res(id);
+                res(id);
             } catch (err) {
                 rej(err)
             }

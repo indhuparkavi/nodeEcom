@@ -42,14 +42,14 @@ VariantModel.init({
         allowNull: false
     },
     stockId: {
-        type: DataTypes.STRING,
+        type: DataTypes.UUID,
         allowNull: false
     },
     colorId: {
-        type: DataTypes.STRING,
+        type: DataTypes.UUID,
     },
     sizeId: {
-        type: DataTypes.STRING,
+        type: DataTypes.UUID,
     },
     productId: {
         type: DataTypes.UUID,
@@ -69,14 +69,14 @@ VariantModel.init({
     sequelize
 });
 
-VariantModel.belongsTo(SizeModel, { foreignKey: 'sizeId' });
-SizeModel.hasMany(VariantModel, { foreignKey: 'sizeId' });
+VariantModel.belongsTo(SizeModel, { foreignKey: 'sizeId', as: 'size' });
+SizeModel.hasMany(VariantModel, { foreignKey: 'sizeId', as: 'variants' });
 
-VariantModel.belongsTo(ColorModel, { foreignKey: 'colorId' });
-ColorModel.hasMany(VariantModel, { foreignKey: 'colorId' });
+VariantModel.belongsTo(ColorModel, { foreignKey: 'colorId', as: 'color' });
+ColorModel.hasMany(VariantModel, { foreignKey: 'colorId', as: 'variants' });
 
-VariantModel.belongsTo(StockModel, { foreignKey: 'stockId' });
-StockModel.hasMany(VariantModel, { foreignKey: 'stockId' });
+VariantModel.belongsTo(StockModel, { foreignKey: 'stockId', as: 'stock' });
+StockModel.hasMany(VariantModel, { foreignKey: 'stockId', as: 'variants' });
 
-VariantModel.belongsTo(ProductModel, { foreignKey: 'productId' });
-ProductModel.hasMany(VariantModel, { foreignKey: 'productId' });
+VariantModel.belongsTo(ProductModel, { foreignKey: 'productId', as: 'product' });
+ProductModel.hasMany(VariantModel, { foreignKey: 'productId', as: 'variants' });

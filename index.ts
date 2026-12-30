@@ -16,6 +16,10 @@ import { paymentRoute } from "./db/models/payment/routes";
 import { deliveryRoute } from "./db/models/delivery/routes";
 import { authRoute } from "./db/models/auth/routes";
 import { warehouseRouter } from "./db/models/warehouse/routes";
+import { unitRoute } from "./db/models/unit/routes";
+import { locationRouter } from "./db/models/location/routes";
+import { colorRoute } from "./db/models/color/routes";
+import { stockRouter } from "./db/models/stock/routes";
 
 
 const app = express();
@@ -43,6 +47,10 @@ app.use("/api/addresses", addressRoute);
 app.use("/api/profiles", profileRoute);
 app.use("/api/users", userRoute);
 app.use("/api/warehouses", warehouseRouter);
+app.use("/api/units", unitRoute);
+app.use("/api/locations", locationRouter);
+app.use("/api/colors", colorRoute);
+app.use("/api/stock", stockRouter);
 app.use("/api/products", productRoute);
 app.use("/api/orders", orderRoute);
 app.use("/api/invoices", invoiceRoute);

@@ -72,7 +72,12 @@ export class VariantManagement {
         if (!body.productId) {
             missingAttributes.push("productId")
         }
+        if (!body.stockId) {
+            missingAttributes.push("stockId")
+        }
+        if (!body.image) {
+            missingAttributes.push("image")
+        }
         return missingAttributes
     }
 }
-

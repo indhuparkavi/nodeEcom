@@ -18,12 +18,14 @@ enum Resource {
     invoice = "invoices",
     payment = "payments",
     delivery = "deliveries",
+    color = "colors",
+    location = "locations",
     role = "roles",
     ledger = "ledger",
     shop = "shop",
     variant = "variant",
     stock = "stock",
-    unit = "unit",
+    unit = "units",
     warehouse = "warehouses",
     waste = "waste"
 }
@@ -455,6 +457,40 @@ export const permissions = [
             },
             {
                 resource: Resource.shop,
+                authorize: [
+                    {
+                        name: Method.delete,
+                    },
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create,
+                    },
+                    {
+                        name: Method.update,
+                    },
+                ]
+            },
+            {
+                resource: Resource.color,
+                authorize: [
+                    {
+                        name: Method.delete,
+                    },
+                    {
+                        name: Method.get,
+                    },
+                    {
+                        name: Method.create,
+                    },
+                    {
+                        name: Method.update,
+                    },
+                ]
+            },
+            {
+                resource: Resource.location,
                 authorize: [
                     {
                         name: Method.delete,

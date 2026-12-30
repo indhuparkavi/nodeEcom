@@ -62,7 +62,7 @@ unitRoute.put('/:id', verifyToken, userAccess,
             const id = req.params.id as string
             const body = req.body;
             const manage = new UnitManagement();
-            res.send(new SuccessResponse(await manage.updateUnit(id, body, req.user.id), 'Updated successfully', StatusCodes.ACCEPTED))
+            res.send(new SuccessResponse(await manage.updateUnit(id, body), 'Updated successfully', StatusCodes.ACCEPTED))
         } catch (err) {
             errorHandler(err, res)
         }

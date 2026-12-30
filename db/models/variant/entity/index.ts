@@ -9,6 +9,7 @@ export class Variant {
     color?: Color;
     size?: Size;
     productId: string;
+    stockId?: string;
     product?: Product;
     type?: string;
     image?: string;

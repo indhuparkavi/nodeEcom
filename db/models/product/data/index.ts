@@ -50,5 +50,5 @@ ProductModel.init({
 
 export default ProductModel;
 
-ProductModel.belongsTo(SubCategoryModel, { foreignKey: 'subCategoryId' });
-SubCategoryModel.hasMany(ProductModel, { foreignKey: 'subCategoryId' });
+ProductModel.belongsTo(SubCategoryModel, { foreignKey: 'subCategoryId', as: 'subCategory' });
+SubCategoryModel.hasMany(ProductModel, { foreignKey: 'subCategoryId', as: 'products' });

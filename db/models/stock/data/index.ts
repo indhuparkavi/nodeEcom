@@ -64,8 +64,8 @@ StockModel.init({
     sequelize
 });
 
-StockModel.belongsTo(LocationModel, { foreignKey: "stockId" });
-LocationModel.hasMany(StockModel, { foreignKey: "stockId" });
+StockModel.belongsTo(LocationModel, { foreignKey: "locationId", as: "location" });
+LocationModel.hasMany(StockModel, { foreignKey: "locationId", as: "stocks" });
 
-StockModel.belongsTo(ProductModel, { foreignKey: "productId" });
-ProductModel.hasMany(StockModel, { foreignKey: "productId" });
+StockModel.belongsTo(ProductModel, { foreignKey: "productId", as: "product" });
+ProductModel.hasMany(StockModel, { foreignKey: "productId", as: "stocks" });
