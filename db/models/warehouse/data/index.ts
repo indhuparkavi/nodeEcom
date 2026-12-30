@@ -9,12 +9,12 @@ export class WarehouseModel extends Model<InferAttributes<WarehouseModel>, Infer
     declare id: CreationOptional<string>;
     declare name: string;
     declare locationId: string;
-    declare status: string;
+    declare status: "Active" | "InActive";
     declare storageCapacity: number;
     declare storageAvailable: number;
     declare storageOccupied: number;
     declare contactNo?: string;
-    declare supervisorId: CreationOptional<string>;
+    declare supervisorId: CreationOptional<string | null>;
     declare supervisor: NonAttribute<User>;
     declare location: NonAttribute<Location>;
     declare createdAt: CreationOptional<Date>;
@@ -44,7 +44,7 @@ WarehouseModel.init({
         }
     },
     status: {
-        type: DataTypes.STRING,
+        type: DataTypes.ENUM("Active", "InActive"),
         allowNull: false,
     },
     storageCapacity: {
@@ -76,7 +76,7 @@ WarehouseModel.init({
 // Customer (User) -> Order
 WarehouseModel.belongsTo(UserModel, {
     foreignKey: 'supervisorId',
-    as: 'users'
+    as: 'supervisor'
 });
 
 UserModel.hasMany(WarehouseModel, {
@@ -86,10 +86,10 @@ UserModel.hasMany(WarehouseModel, {
 
 WarehouseModel.belongsTo(LocationModel, {
     foreignKey: 'locationId',
-    as: 'locations'
+    as: 'location'
 });
 
 LocationModel.hasMany(WarehouseModel, {
     foreignKey: 'locationId',
-    as: 'locations'
+    as: 'warehouses'
 })

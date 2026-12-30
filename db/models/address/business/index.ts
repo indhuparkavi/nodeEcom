@@ -140,7 +140,7 @@ export class AddressManagement {
         })
     }
 
-    validatorAddressBody(address: Address) {
+    validatorAddressBody(address: Partial<Address>) {
         const missingAttributes = []
         if (!address.addressType) {
             missingAttributes.push("addressType")
@@ -163,4 +163,3 @@ export class AddressManagement {
         return missingAttributes
     }
 }
-

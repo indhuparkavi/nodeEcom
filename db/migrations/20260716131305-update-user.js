@@ -5,7 +5,7 @@ module.exports = {
   up: (queryInterface, Sequelize) => queryInterface.sequelize.transaction(
     async (transaction) => {
       await queryInterface.addColumn('users', 'profileId', {
-        type: Sequelize.STRING,
+        type: Sequelize.UUID,
       }, { transaction });
     },
     async (transaction) => {

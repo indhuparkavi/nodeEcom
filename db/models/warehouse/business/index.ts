@@ -22,17 +22,11 @@ export class WarehouseManagement {
     }
 
     async warehouseById(id: string): Promise<Warehouse> {
-        return new Promise(async (res, rej) => {
-            try {
-                const resp = await new WarehousePersistor().getById(id);
-                if (!resp) {
-                    return rej(new ApiError("Invaild id", StatusCodes.NOT_FOUND))
-                }
-                res(resp);
-            } catch (err) {
-                rej(err)
-            }
-        })
+        const resp = await new WarehousePersistor().getById(id);
+        if (!resp) {
+            throw new ApiError("Invaild id", StatusCodes.NOT_FOUND);
+        }
+        return resp;
     }
 
     async createWarehouse(body: Warehouse): Promise<Warehouse> {
@@ -45,21 +39,36 @@ export class WarehouseManagement {
                     return rej(new ApiError(`Bad Request, missing attributes are ${err.join(',')}`, StatusCodes.BAD_REQUEST))
                 }
                 const locationManagement = new LocationManagement();
-                let locationId: string | undefined = (body as any).locationId;
-                if ((body as any).location) {
-                    const createdLocation = await locationManagement.create((body as any).location, transaction);
+                let locationId = body.locationId ?? body.location?.id;
+                if (!locationId && body.location) {
+                    const createdLocation = await locationManagement.create(body.location, transaction);
                     locationId = createdLocation.id;
                 }
                 if (!locationId) {
                     await transaction.rollback();
                     return rej(new ApiError(`Location is required`, StatusCodes.BAD_REQUEST));
                 }
-                const payload = {
-                    ...body,
+                const payload: Warehouse & { locationId: string } = {
+                    name: body.name,
                     locationId,
-                } as any;
-                delete payload.location;
-                const resp = await new WarehousePersistor().create(payload, transaction);
+                    status: body.status,
+                    storageCapacity: body.storageCapacity,
+                    storageAvailable: body.storageAvailable,
+                    storageOccupied: body.storageOccupied,
+                    supervisorId: body.supervisorId !== undefined
+                        ? body.supervisorId
+                        : body.supervisor?.id,
+                    ...(body.contactNo ? { contactNo: body.contactNo } : {}),
+                };
+                const persistor = new WarehousePersistor();
+                const created = await persistor.create(payload, transaction);
+                if (!created.id) {
+                    throw new ApiError("Could not retrieve created warehouse.", StatusCodes.INTERNAL_SERVER_ERROR);
+                }
+                const resp = await persistor.getById(created.id, transaction);
+                if (!resp) {
+                    throw new ApiError("Could not retrieve created warehouse.", StatusCodes.INTERNAL_SERVER_ERROR);
+                }
                 await transaction.commit();
                 res(resp);
             } catch (err) {
@@ -103,4 +112,3 @@ export class WarehouseManagement {
         return missingAttributes
     }
 }
-

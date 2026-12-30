@@ -16,7 +16,9 @@ userRoute.get('/', verifyToken, onlyAdmin,
     async (req: AuthRequest, res) => {
         try {
             const manage = new UserManagement();
-            res.send(new SuccessResponse(await manage.users(req.user), 'Retrieved successfully', StatusCodes.OK));
+            const roleId = typeof req.query.roleId === 'string' ? req.query.roleId : undefined;
+            const role = typeof req.query.role === 'string' ? req.query.role : undefined;
+            res.send(new SuccessResponse(await manage.users(req.user, roleId, role), 'Retrieved successfully', StatusCodes.OK));
         } catch (err) {
             errorHandler(err, res)
         }
@@ -31,6 +33,18 @@ userRoute.get('/user', verifyToken, userAccess,
             res.send(new SuccessResponse(await manage.user(id), 'Retrived successfully', StatusCodes.OK))
         } catch (err) {
             errorHandler(err, res)
+        }
+    }
+)
+
+userRoute.get('/:id', verifyToken, onlyAdmin,
+    async (req: AuthRequest, res) => {
+        try {
+            const id = req.params.id as string;
+            const management = new UserManagement();
+            res.send(new SuccessResponse(await management.user(id), 'Retrieved successfully', StatusCodes.OK));
+        } catch (err) {
+            errorHandler(err, res);
         }
     }
 )
@@ -68,6 +82,18 @@ userRoute.put('/resetPassword', verifyToken, userAccess,
             res.send(new SuccessResponse(await management.resetPassword(body, user), 'Updated successfully', StatusCodes.ACCEPTED))
         } catch (err) {
             errorHandler(err, res)
+        }
+    }
+)
+
+userRoute.put('/:id', verifyToken, onlyAdmin,
+    async (req: AuthRequest, res) => {
+        try {
+            const id = req.params.id as string;
+            const management = new UserManagement();
+            res.send(new SuccessResponse(await management.updateUser(id, req.body), 'Updated successfully', StatusCodes.ACCEPTED));
+        } catch (err) {
+            errorHandler(err, res);
         }
     }
 )

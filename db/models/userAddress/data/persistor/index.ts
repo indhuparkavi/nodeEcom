@@ -38,6 +38,13 @@ export class UserAddressPersistor {
         });
     }
 
+    async countByAddressId(addressId: string, transaction?: Transaction): Promise<number> {
+        return UserAddressModel.count({
+            where: { addressId },
+            transaction,
+        });
+    }
+
     async create(payload: Partial<UserAddress>, transaction?: Transaction): Promise<UserAddress> {
         return new Promise(async (res, rej) => {
             try {

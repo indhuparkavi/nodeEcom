@@ -34,7 +34,7 @@ export class UserAddressManagement {
                 const userAddress = await new UserAddressPersistor().create({
                     userId,
                     addressId,
-                    isDefault: isUserDefaultAddress ? false : true,
+                    isDefault: body.isDefault ?? !isUserDefaultAddress,
                 }, transaction);
                 res(userAddress);
             } catch (err) {

@@ -4,6 +4,7 @@ import ProfileModel from "../../profile/data";
 import { sequelize } from '../../../connection';
 import { Address } from "../../address/entity";
 import { Profile } from "../../profile/entity";
+import { UserAddress } from "../../userAddress/entity";
 
 export class UserModel extends Model<InferAttributes<UserModel>, InferCreationAttributes<UserModel>> {
     declare id: CreationOptional<string>;
@@ -12,6 +13,7 @@ export class UserModel extends Model<InferAttributes<UserModel>, InferCreationAt
     declare active: boolean;
     declare profileId: CreationOptional<string>;
     declare profile: NonAttribute<Profile>;
+    declare userAddresses: NonAttribute<UserAddress[]>;
     declare createdAt: CreationOptional<Date>;
     declare updatedAt: CreationOptional<Date>;
     declare deletedAt: CreationOptional<Date>;

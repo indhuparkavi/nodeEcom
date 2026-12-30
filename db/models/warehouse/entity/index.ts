@@ -4,12 +4,14 @@ import { User } from "../../user/entity";
 export class Warehouse {
     id?: string;
     name: string;
-    location: Location;
-    status: string;
+    location?: Location;
+    locationId?: string;
+    status: "Active" | "InActive";
     storageCapacity: number;
     storageAvailable: number;
     storageOccupied: number;
     supervisor?: User;
+    supervisorId?: string | null;
     contactNo?: string;
     createdAt?: Date;
     updatedAt?: Date;
@@ -17,7 +19,7 @@ export class Warehouse {
     constructor(
         name: string,
         location: Location,
-        status: string,
+        status: "Active" | "InActive",
         storageCapacity: number,
         storageAvailable: number,
         storageOccupied: number,

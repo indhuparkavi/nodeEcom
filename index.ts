@@ -35,11 +35,6 @@ app.use((req, res, next) => {
 
 app.use(express.json());
 
-app.use((req, res, next) => {
-    console.log("Incoming Request:", req.method, req.originalUrl);
-    console.log("Headers:", req.headers);
-    next();
-});
 
 app.use("/api/roles", roleRoute);
 app.use("/api/categories", categoryRoute);

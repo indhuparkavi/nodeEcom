@@ -555,7 +555,6 @@ export const permissions = [
                     },
                 ]
             },
-
         ]
     },
     {

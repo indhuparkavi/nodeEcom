@@ -1,11 +1,12 @@
 import { CreationOptional, DataTypes, InferAttributes, InferCreationAttributes, Model, NonAttribute, UUIDV4 } from "sequelize";
 import { sequelize } from '../../../connection';
 import { Address } from "../../address/entity";
+import { AddressModel } from "../../address/data";
 
 export class LocationModel extends Model<InferAttributes<LocationModel>, InferCreationAttributes<LocationModel>> {
     declare id: CreationOptional<string>;
     declare name: string;
-    declare locationType: 'WarehouseUnit' | 'Shop' | 'Seller';
+    declare locationType: 'UNIT' | 'SHOP';
     declare addressId: string;
     declare address: NonAttribute<Address>;
     declare createdAt: CreationOptional<Date>;
@@ -49,3 +50,8 @@ LocationModel.init({
     tableName: 'locations',
     sequelize
 })
+
+LocationModel.belongsTo(AddressModel, {
+    foreignKey: 'addressId',
+    as: 'address',
+});

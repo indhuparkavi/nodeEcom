@@ -18,8 +18,6 @@ export class AuthPersistor {
                         [Op.or]: orConditions
                     }
                 });
-                console.log("2.5", auth);
-
                 if (auth)
                     res(auth)
                 else rej(new ApiError(`User not Found`, StatusCodes.NOT_FOUND))

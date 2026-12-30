@@ -37,10 +37,10 @@ export const userAccess = (
         );
 
         if (!hasPermission) {
-            return res.status(403).json({ message: "Forbidden: Permission deniedc" });
+            return res.status(403).json({ message: "Forbidden: Permission denied" });
         }
         next();
     } catch (error) {
-        return res.status(403).json({ message: "Forbidden: Permission deniedc" });
+        return res.status(403).json({ message: "Forbidden: Permission denied" });
     }
 }

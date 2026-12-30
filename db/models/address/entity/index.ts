@@ -9,6 +9,7 @@ export class Address {
     country: string;
     zip: string;
     default?: boolean;
+    isDefault?: boolean;
     createdAt?: Date;
     updatedAt?: Date;
     constructor(street: string, state: string, city: string, country: string, zip: string) {
