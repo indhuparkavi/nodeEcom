@@ -6,7 +6,7 @@ export class Unit {
     storageCapacity?: number;
     storageAvailable?: number;
     storageOccupied?: number;
-    warehouseId: string;
+    warehouseId?: string;
     status: "Active" | "InActive" | "Maintence" | "Full" | "Reserved";
     createdAt?: Date;
     updatedAt?: Date;

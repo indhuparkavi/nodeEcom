@@ -7,6 +7,10 @@ import { sequelize } from "../../../connection";
 
 export class StockManagement {
 
+    async listStocks(): Promise<Stock[]> {
+        return new StockPersistor().get();
+    }
+
     async stockById(id: string): Promise<Stock> {
         return new Promise(async (res, rej) => {
             try {
@@ -112,14 +116,45 @@ export class StockManagement {
                 }
                 const available = Number(stock.quantityAvailable || 0);
                 const reserved = Number(stock.quantityReserved || 0);
-                const nextReserved = Math.max(0, reserved - quantity);
+                const released = Math.min(quantity, reserved);
+                const nextReserved = reserved - released;
                 const updatedStock = {
                     ...stock,
                     quantityReserved: nextReserved,
-                    quantityAvailable: available + quantity,
+                    quantityAvailable: available + released,
                 } as any;
                 await new StockPersistor().update(stock.id!, updatedStock, transaction);
                 res(updatedStock);
+            } catch (err) {
+                rej(err)
+            }
+        })
+    }
+
+    async addStock(productId: string, locationId: string, quantity: number, transaction?: Transaction): Promise<Stock> {
+        return new Promise(async (res, rej) => {
+            try {
+                const stock = await new StockPersistor().getByProductAndLocation(productId, locationId);
+                if (!stock) {
+                    const created = await this.createStock({
+                        quantityTotal: quantity,
+                        quantityAvailable: quantity,
+                        quantityReserved: 0,
+                        quantityOrdered: 0,
+                        productId,
+                        locationId,
+                        status: 'Active',
+                    } as Stock, transaction);
+                    res(created);
+                    return;
+                }
+                const available = Number(stock.quantityAvailable || 0);
+                const total = Number(stock.quantityTotal || 0);
+                await new StockPersistor().update(stock.id!, {
+                    quantityAvailable: available + quantity,
+                    quantityTotal: total + quantity,
+                }, transaction);
+                res({ ...stock, quantityAvailable: available + quantity, quantityTotal: total + quantity } as any);
             } catch (err) {
                 rej(err)
             }
@@ -140,10 +175,12 @@ export class StockManagement {
                 }
                 const nextReserved = Math.max(0, reserved - Math.min(quantity, reserved));
                 const nextAvailable = Math.max(0, available - Math.max(0, quantity - reserved));
+                const quantityTotal = Number(stock.quantityTotal || 0);
                 const updatedStock = {
                     ...stock,
                     quantityReserved: nextReserved,
                     quantityAvailable: nextAvailable,
+                    quantityTotal: Math.max(0, quantityTotal - quantity),
                 } as any;
                 await new StockPersistor().update(stock.id!, updatedStock, transaction);
                 res(updatedStock);

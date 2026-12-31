@@ -1,7 +1,14 @@
+import { randomUUID } from "crypto";
 import { Transaction } from "sequelize";
 import OrderModel from "..";
 import UserModel from "../../../user/data/user";
 import { Order } from "../../entity";
+
+const createOrderNo = (): string => {
+    const date = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+    const randomSuffix = randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
+    return `ORD-${date}-${randomSuffix}`;
+};
 
 export class OrderPersistor {
 
@@ -9,8 +16,9 @@ export class OrderPersistor {
         return new Promise(async (res, rej) => {
             try {
                 const response = await OrderModel.findAll({
+                    where: { createdBy: id },
                     include: [
-                        { model: UserModel }
+                        { model: UserModel, as: "user" }
                     ]
                 });
                 res(response as any);
@@ -19,18 +27,11 @@ export class OrderPersistor {
             }
         })
     }
-    async getById(id: string): Promise<Order> {
-        return new Promise(async (res, rej) => {
-            try {
-                const response = await OrderModel.findOne({
-                    where: { id: id },
-                });
-                if (response)
-                    res(response as any);
-            } catch (err) {
-                rej(err)
-            }
-        })
+    async getById(id: string): Promise<Order | null> {
+        const response = await OrderModel.findOne({
+            where: { id },
+        });
+        return response as any;
     }
 
     async create(payload: Order, transaction?: Transaction): Promise<Order> {
@@ -43,11 +44,11 @@ export class OrderPersistor {
                 }
                 const response = await OrderModel.create({
                     ...payload,
-                    orderNo: (payload as any).orderNo || `ORD-${Date.now()}`,
+                    orderNo: createOrderNo(),
                     orderedDate: new Date(),
                     orderedBy,
                     createdBy: orderedBy,
-                    status: (payload as any).status || 'Draft',
+                    status: (payload as any).status || (((payload as any).orderType || 'Sales') === 'Purchase' || ((payload as any).orderType || 'Sales') === 'Transfer' ? 'Draft' : 'Pending Payment'),
                     orderType: (payload as any).orderType || 'Sales',
                 } as any, transaction ? { transaction } : {});
                 if (response)

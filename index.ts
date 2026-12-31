@@ -13,6 +13,7 @@ import { productRoute } from "./db/models/product/routes";
 import { orderRoute } from "./db/models/order/routes";
 import { invoiceRoute } from "./db/models/invoice/routes";
 import { paymentRoute } from "./db/models/payment/routes";
+import { ledgerRouter } from "./db/models/ledger/routes";
 import { deliveryRoute } from "./db/models/delivery/routes";
 import { authRoute } from "./db/models/auth/routes";
 import { warehouseRouter } from "./db/models/warehouse/routes";
@@ -55,6 +56,7 @@ app.use("/api/products", productRoute);
 app.use("/api/orders", orderRoute);
 app.use("/api/invoices", invoiceRoute);
 app.use("/api/payments", paymentRoute);
+app.use("/api/ledger", ledgerRouter);
 app.use("/api/deliveries", deliveryRoute);
 app.use("/api", authRoute);
 

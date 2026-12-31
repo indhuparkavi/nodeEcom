@@ -7,6 +7,10 @@ import { OrderPersistor } from "../../order/data/persistor";
 
 export class InvoiceManagement {
 
+    async getInvoices(): Promise<Invoice[]> {
+        return new InvoicePersistor().getAll();
+    }
+
     async InvoiceById(id: string): Promise<Invoice> {
         return new Promise(async (res, rej) => {
             try {
@@ -29,6 +33,9 @@ export class InvoiceManagement {
                     return rej(new ApiError('Order not found', StatusCodes.NOT_FOUND))
                 }
                 const response = await new InvoicePersistor().getByOrderId(orderId);
+                if (!response) {
+                    return rej(new ApiError('Invoice not found', StatusCodes.NOT_FOUND))
+                }
                 res(response);
             } catch (err) {
                 rej(err)
@@ -62,7 +69,9 @@ export class InvoiceManagement {
         if (!invoice.createdBy) {
             missingAttributes.push("createdBy")
         }
+        if (!(invoice as any).orderId) {
+            missingAttributes.push("orderId")
+        }
         return missingAttributes
     }
 }
-

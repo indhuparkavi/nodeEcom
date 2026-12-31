@@ -7,6 +7,29 @@ import { verifyToken } from "../../../middleware/verifyToken";
 
 export const invoiceRoute = Router();
 
+invoiceRoute.get('/', verifyToken,
+    async (_req, res) => {
+        try {
+            const manage = new InvoiceManagement();
+            res.send(new SuccessResponse(await manage.getInvoices(), 'Retrieved successfully', StatusCodes.OK))
+        } catch (err) {
+            errorHandler(err, res)
+        }
+    }
+)
+
+invoiceRoute.get('/order/:orderId', verifyToken,
+    async (req, res) => {
+        try {
+            const orderId = req.params.orderId as string
+            const manage = new InvoiceManagement();
+            res.send(new SuccessResponse(await manage.invoiceByOrderId(orderId), 'Retrived successfully', StatusCodes.OK))
+        } catch (err) {
+            errorHandler(err, res)
+        }
+    }
+)
+
 invoiceRoute.get('/:id', verifyToken,
     async (req, res) => {
         try {
@@ -54,4 +77,3 @@ invoiceRoute.post('/', verifyToken,
         }
     }
 )
-

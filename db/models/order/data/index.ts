@@ -5,21 +5,26 @@ import Delivery from "../../delivery/data";
 import { User } from "../../user/entity";
 import InvoiceModel from "../../invoice/data";
 import { LocationModel } from "../../location/data";
+import { OrderStatus } from "../entity";
 
 class OrderModel extends Model<InferAttributes<OrderModel>, InferCreationAttributes<OrderModel>> {
     declare id: CreationOptional<string>;
     declare orderNo: string;
     declare createdByUser: NonAttribute<User>;
     declare quantity: number;
-    declare status: "Pending" | "cancelled" | "Completed";
+    declare status: OrderStatus;
     declare price: number;
     declare orderedDate: CreationOptional<Date>;
     declare updatedAt: CreationOptional<Date>;
-    declare orderType: 'Purchase' | 'Transfer' | 'Sales'
+    declare orderType: 'Purchase' | 'Transfer' | 'Sales' | 'Warehouse' | 'Shop' | 'Ecommerce'
     declare supplierName: CreationOptional<string>;
-    declare orderedBy: string;
+    declare productId: CreationOptional<string>;
+    declare orderedBy: CreationOptional<string | null>;
+    declare createdBy: CreationOptional<string>;
     declare fromLocationId: CreationOptional<string>;
     declare toLocationId: CreationOptional<string>;
+    declare paymentMethod: CreationOptional<string | null>;
+    declare transactionId: CreationOptional<string | null>;
 }
 
 
@@ -48,7 +53,15 @@ OrderModel.init({
     },
     orderedBy: {
         type: DataTypes.UUID,
+        allowNull: true
+    },
+    createdBy: {
+        type: DataTypes.UUID,
         allowNull: false
+    },
+    productId: {
+        type: DataTypes.UUID,
+        allowNull: true
     },
     orderType: {
         type: DataTypes.STRING,
@@ -62,6 +75,14 @@ OrderModel.init({
     },
     toLocationId: {
         type: DataTypes.UUID,
+    },
+    paymentMethod: {
+        type: DataTypes.STRING,
+        allowNull: true,
+    },
+    transactionId: {
+        type: DataTypes.STRING,
+        allowNull: true,
     },
     orderedDate: DataTypes.DATE,
     updatedAt: {

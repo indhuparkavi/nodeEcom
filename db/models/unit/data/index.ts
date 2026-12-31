@@ -9,7 +9,7 @@ export class UnitModel extends Model<InferAttributes<UnitModel>, InferCreationAt
     declare storageType: string[];
     declare storageCapacity: number;
     declare storageAvailable?: number;
-    declare warehouseId: string;
+    declare warehouseId?: string;
     declare status: "Active" | "InActive" | "Maintence";
     declare createdAt: CreationOptional<Date>;
     declare updatedAt: CreationOptional<Date>;

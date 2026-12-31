@@ -21,7 +21,7 @@ AddressModel.init({
         primaryKey: true
     },
     addressType: {
-        type: DataTypes.ENUM("HOME", "WORK", "OTHER"),
+        type: DataTypes.STRING,
         defaultValue: "OTHER"
     },
     street: {

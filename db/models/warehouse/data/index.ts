@@ -44,7 +44,7 @@ WarehouseModel.init({
         }
     },
     status: {
-        type: DataTypes.ENUM("Active", "InActive"),
+        type: DataTypes.STRING,
         allowNull: false,
     },
     storageCapacity: {

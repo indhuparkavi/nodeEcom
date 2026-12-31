@@ -12,9 +12,9 @@ class InvoiceModel extends Model<InferAttributes<InvoiceModel>, InferCreationAtt
     declare invoiceNo: string;
     declare productId: string;
     declare quantity: number;
-    declare orderId: CreationOptional<string>;
+    declare orderId: string;
     declare locationId: CreationOptional<string>;
-    declare expireDate?: CreationOptional<string>;;
+    declare expireDate?: CreationOptional<Date>;
     declare ledgerId?: CreationOptional<string>;;
     declare order: NonAttribute<Order>;
     declare location: NonAttribute<Location>
@@ -47,7 +47,7 @@ InvoiceModel.init({
         type: DataTypes.DATE,
     },
     quantity: {
-        type: DataTypes.NUMBER,
+        type: DataTypes.FLOAT,
         allowNull: false
     },
     locationId: {
@@ -55,6 +55,7 @@ InvoiceModel.init({
     },
     orderId: {
         type: DataTypes.UUID,
+        allowNull: false,
     },
     createdBy: {
         type: DataTypes.UUID,

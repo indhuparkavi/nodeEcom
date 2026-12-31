@@ -8,6 +8,17 @@ import { userAccess } from "../../../middleware/verifyUserPermission";
 
 export const ledgerRouter = Router();
 
+ledgerRouter.get('/', verifyToken,
+    async (_req, res) => {
+        try {
+            const manage = new LedgerManagement();
+            res.send(new SuccessResponse(await manage.getLedger(), 'Retrieved successfully', StatusCodes.OK))
+        } catch (err) {
+            errorHandler(err, res)
+        }
+    }
+)
+
 ledgerRouter.get('/user', verifyToken, userAccess,
     async (req: AuthRequest, res) => {
         try {

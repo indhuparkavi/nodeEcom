@@ -7,6 +7,10 @@ import { sequelize } from "../../../connection";
 
 export class LedgerManagement {
 
+    async getLedger(): Promise<Ledger[]> {
+        return new LedgerPersistor().get();
+    }
+
     async ledgerById(id: string): Promise<Ledger[]> {
         return new Promise(async (res, rej) => {
             try {

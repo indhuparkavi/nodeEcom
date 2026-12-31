@@ -25,6 +25,9 @@ export class DeliveryPersistor {
     async getByOrderId(orderId: string): Promise<Delivery[]> {
         return new Promise(async (res, rej) => {
             try {
+                if (!orderId) {
+                    return rej(new Error("Order Id should not be null"));
+                }
                 const response = await DeliveryModel.findAll({
                     where: { orderId: orderId }
                 });

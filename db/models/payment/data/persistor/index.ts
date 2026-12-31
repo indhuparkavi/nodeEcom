@@ -5,7 +5,7 @@ import { Payment } from "../../entity";
 
 export class PaymentPersistor {
 
-    async getById(id: string): Promise<Payment> {
+    async getById(id: string): Promise<Payment | null> {
         return new Promise(async (res, rej) => {
             try {
                 const response = await PaymentModel.findOne({
@@ -14,8 +14,7 @@ export class PaymentPersistor {
                         { model: InvoiceModel }
                     ]
                 });
-                if (response)
-                    res(response as any);
+                res(response as any);
             } catch (err) {
                 rej(err)
             }
@@ -39,14 +38,15 @@ export class PaymentPersistor {
     async create(payload: Payment, transaction?: Transaction): Promise<Payment> {
         return new Promise(async (res, rej) => {
             try {
-                if (!payload.invoice?.id) {
+                const invoiceId = payload.invoiceId || payload.invoice?.id;
+                if (!invoiceId) {
                     rej("Invoice Id should not be null")
                     return;
                 }
                 const response = await PaymentModel.create({
                     ...payload,
                     createdAt: new Date(),
-                    invoiceId: payload.invoice.id
+                    invoiceId
                 } as any, transaction ? { transaction } : {});
                 if (response)
                     res(response as any);
@@ -56,7 +56,7 @@ export class PaymentPersistor {
         })
     }
 
-    async update(id: string, payload: Payment, transaction?: Transaction): Promise<string> {
+    async update(id: string, payload: Partial<Payment>, transaction?: Transaction): Promise<string> {
         return new Promise(async (res, rej) => {
             try {
                 const response = await PaymentModel.update(payload as any, {
@@ -65,6 +65,8 @@ export class PaymentPersistor {
                 });
                 if (response[0] > 0)
                     res(id);
+                else
+                    rej(new Error("Payment not found"));
             } catch (err) {
                 rej(err)
             }

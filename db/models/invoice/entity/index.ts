@@ -11,7 +11,7 @@ export class Invoice {
     order?: Order;
     quantity: number;
     location?: Location;
-    expiredDate?: string;
+    expireDate?: Date;
     ledger?: Ledger;
     createdAt?: Date;
     updatedAt?: Date;

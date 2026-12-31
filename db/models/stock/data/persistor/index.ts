@@ -2,12 +2,18 @@ import { Transaction } from "sequelize";
 import { StockModel } from "..";
 import { Stock } from "../../entity";
 import ProductModel from "../../../product/data";
+import { LocationModel } from "../../../location/data";
 
 export class StockPersistor {
     async get(): Promise<Stock[]> {
         return new Promise(async (res, rej) => {
             try {
-                const resp = await StockModel.findAll();
+                const resp = await StockModel.findAll({
+                    include: [
+                        { model: ProductModel, as: 'product' },
+                        { model: LocationModel, as: 'location' }
+                    ]
+                });
                 res(resp as any);
             } catch (err) {
                 rej(err)
